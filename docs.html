@@ -3,101 +3,157 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Documentation — Stew Cloud</title>
-<meta name="description" content="Authentication, every product endpoint, limits and errors for the Stew Cloud API.">
+<title>API Documentation · Stew Cloud</title>
+<meta name="description" content="Reference for the Stew Cloud API: one key for storage, database, memory, vector, jobs, AI, compute and network.">
+<meta name="theme-color" content="#05070c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/site.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/cloud.css">
+<style>
+.doc{display:grid;grid-template-columns:230px 1fr;gap:36px;max-width:1120px;margin-inline:auto;padding:44px 24px 90px}
+.toc{position:sticky;top:88px;align-self:start;font-size:.86rem}
+.toc a{display:block;padding:6px 0;color:var(--muted)}
+.toc a:hover{color:#fff}
+.toc .grp{font-family:var(--mono);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:#4e5c74;margin:18px 0 6px}
+.doc h1{font-size:2.2rem;margin-bottom:10px}
+.doc h2{font-size:1.35rem;margin:44px 0 10px;padding-top:10px;border-top:1px solid var(--line)}
+.doc h3{font-size:1rem;margin:22px 0 8px;color:#fff}
+.doc p,.doc li{color:var(--muted);font-size:.93rem;line-height:1.75}
+.doc ul{margin-left:20px;display:flex;flex-direction:column;gap:7px}
+.doc code{font-family:var(--mono);font-size:.82rem;background:rgba(255,255,255,.06);padding:2px 6px;border-radius:5px;color:#cfe0ff}
+.ep{display:flex;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.86rem}
+.ep .m{font-family:var(--mono);font-size:.7rem;padding:3px 7px;border-radius:5px;background:rgba(47,107,255,.16);color:#a8c4ff;min-width:52px;text-align:center}
+.ep .p{font-family:var(--mono);font-size:.82rem;color:#e6eefb}
+@media(max-width:900px){.doc{grid-template-columns:1fr}.toc{display:none}}
+</style>
 </head>
 <body>
-<header><div class="nav"><a class="brand" href="/"><span class="mark"></span>Stew Cloud</a>
-<div class="links"><a href="/">Home</a><a href="/console">Console</a><a href="/status">Status</a><a href="/privacy">Privacy</a></div></div></header>
-<main>
-  <div class="eyebrow">Reference</div>
-  <h1>Documentation</h1>
-  <p class="sub">One base URL, one header, eight products. Base: <code class="mono">https://stew-cloud.vercel.app/api</code></p>
+<header class="nav"><div class="wrap nav-in">
+  <a class="brand" href="/"><span class="mark">S</span> Stew Cloud</a>
+  <nav class="nav-links"><a href="/#products">Products</a><a href="/#pricing">Pricing</a><a href="/status">Status</a></nav>
+  <div class="nav-cta"><a class="btn btn-ghost btn-sm" href="/login">Sign in</a><a class="btn btn-primary btn-sm" href="/signup">Start free</a></div>
+</div></header>
 
-  <h2>Authentication</h2>
-  <p>Every call carries your key. Mint keys in the console, and scope one to a single product when it will live in a browser.</p>
-  <pre>Authorization: Bearer stew_live_xxxxxxxxxxxxxxxx</pre>
-  <p style="margin-top:10px">Check who you are and what your plan allows:</p>
-  <pre><span class="method">GET</span>/v1/me
-<span class="method">GET</span>/v1/usage?days=14</pre>
+<div class="doc">
+  <nav class="toc">
+    <div class="grp">Start</div>
+    <a href="#auth">Authentication</a><a href="#quick">Quick start</a><a href="#limits">Limits & errors</a>
+    <div class="grp">Products</div>
+    <a href="#storage">Storage</a><a href="#database">Database</a><a href="#memory">Memory</a><a href="#vector">Vector</a>
+    <a href="#jobs">Jobs</a><a href="#ai">AI</a><a href="#compute">Compute</a><a href="#network">Network</a>
+    <div class="grp">Account</div>
+    <a href="#keys">Keys</a><a href="#usage">Usage</a><a href="#billing">Billing</a>
+  </nav>
 
-  <h2>Storage</h2>
-  <pre><span class="method post">POST</span>/v1/storage/files        multipart file
-<span class="method">GET</span> /v1/storage/files        list
-<span class="method">GET</span> /v1/storage/files/{id}/url?expires=900
-<span class="method del">DEL</span> /v1/storage/files/{id}</pre>
+  <main>
+    <h1>API Documentation</h1>
+    <p>One key, eight products, one base URL: <code>https://stew-cloud-engine.onrender.com</code></p>
 
-  <h2>Database</h2>
-  <pre><span class="method post">POST</span>/v1/database/query   {"sql":"SELECT * FROM notes","args":[]}
-<span class="method">GET</span> /v1/database/tables</pre>
-  <p style="margin-top:8px">One statement per call. Tables are namespaced per account, so two customers can both own a <code class="mono">notes</code> table without collision.</p>
+    <h2 id="auth">Authentication</h2>
+    <p>Send your key as a bearer token on every request. Console endpoints also accept a session token from <code>/v1/auth/login</code>.</p>
+    <div class="code"><div class="code-bar"><i></i><i></i><i></i><span>header</span></div><pre>Authorization: Bearer stew_live_…</pre></div>
+    <p>Keys are hashed at rest and shown once. A key can be scoped to a single product so it cannot touch the rest of your account.</p>
 
-  <h2>Memory</h2>
-  <pre><span class="method post">PUT</span> /v1/memory/{key}   {"value":{...},"ttl":3600}
-<span class="method">GET</span> /v1/memory/{key}
-<span class="method del">DEL</span> /v1/memory/{key}
-<span class="method">GET</span> /v1/memory?prefix=session</pre>
+    <h2 id="quick">Quick start</h2>
+    <div class="code"><div class="code-bar"><i></i><i></i><i></i><span>terminal</span></div><pre>export STEW_KEY="stew_live_…"
+BASE=https://stew-cloud-engine.onrender.com
 
-  <h2>Vector</h2>
-  <pre><span class="method post">POST</span>/v1/vector/upsert   {"collection":"notes","items":[{"text":"...","meta":{}}]}
-<span class="method post">POST</span>/v1/vector/query    {"collection":"notes","query":"...","top_k":5}
-<span class="method">GET</span> /v1/vector/collections</pre>
+# store a file
+curl -X POST $BASE/v1/storage/files -H "Authorization: Bearer $STEW_KEY" -F file=@hello.txt
 
-  <h2>AI</h2>
-  <pre><span class="method post">POST</span>/v1/chat/completions   OpenAI-compatible, {"model":"stew-auto","messages":[...],"stream":true}
-<span class="method">GET</span> /v1/models
-<span class="method post">POST</span>/v1/embeddings         {"input":["text"]}
-<span class="method post">POST</span>/v1/audio/transcriptions  multipart file</pre>
-  <p style="margin-top:8px">Any OpenAI SDK works: set <code class="mono">base_url</code> to the base above and the key as the API key.</p>
+# write and read memory
+curl -X PUT $BASE/v1/memory/greeting -H "Authorization: Bearer $STEW_KEY" -H "Content-Type: application/json" -d '{"value":"hello"}'
+curl $BASE/v1/memory/greeting -H "Authorization: Bearer $STEW_KEY"
 
-  <h2>Jobs</h2>
-  <pre><span class="method post">POST</span>/v1/jobs   {"kind":"webhook|email|echo","payload":{...},"delay":0}
-<span class="method">GET</span> /v1/jobs
-<span class="method">GET</span> /v1/jobs/{id}</pre>
+# ask the model
+curl -X POST $BASE/v1/chat/completions -H "Authorization: Bearer $STEW_KEY" -H "Content-Type: application/json" \
+  -d '{"model":"stew-fast","messages":[{"role":"user","content":"Say OK"}]}'</pre></div>
 
-  <h2>Compute</h2>
-  <pre><span class="method post">POST</span>/v1/compute/run   {"language":"python|javascript|bash","code":"print(1)","stdin":"","timeout":8}</pre>
-  <p style="margin-top:8px">Limits are enforced by the kernel: 5s CPU, 256 MB memory, 2 MB output, no network.</p>
+    <h2 id="limits">Limits and errors</h2>
+    <p>Every response that hits a limit returns HTTP 429 with the plan, limit, what you have used, when it resets and how your wallet can cover it.</p>
+    <div class="code"><div class="code-bar"><i></i><i></i><i></i><span>429</span></div><pre>{
+  "detail": "Daily limit of 1000 calls reached on the free plan",
+  "plan": "free", "used": 1000, "limit": 1000,
+  "resets_at": "2026-12-01T00:00:00Z"
+}</pre></div>
 
-  <h2>Network</h2>
-  <pre><span class="method post">POST</span>/v1/network/fetch    {"url":"https://example.com","method":"GET"}
-<span class="method">GET</span> /v1/network/dns?name=example.com
-<span class="method post">POST</span>/v1/network/inbox    creates a capture URL
-<span class="method">GET</span> /v1/network/inbox/{id}</pre>
+    <h2 id="storage">Stew Storage</h2>
+    <p>Object storage with signed links and free egress. Files are namespaced to your account.</p>
+    <div class="ep"><span class="m">POST</span><span class="p">/v1/storage/files</span></div>
+    <div class="ep"><span class="m">GET</span><span class="p">/v1/storage/files</span></div>
+    <div class="ep"><span class="m">GET</span><span class="p">/v1/storage/files/{id}/url</span></div>
+    <div class="ep"><span class="m">GET</span><span class="p">/v1/storage/files/{id}/download</span></div>
+    <div class="ep"><span class="m">DELETE</span><span class="p">/v1/storage/files/{id}</span></div>
+    <div class="ep"><span class="m">POST</span><span class="p">/v1/storage/presign</span></div>
 
-  <h2>Console API</h2>
-  <p>These power the dashboard and take your session token instead of an API key.</p>
-  <pre><span class="method post">POST</span>/v1/auth/signup   {"email","password","name","marketing"}
-<span class="method post">POST</span>/v1/auth/login
-<span class="method">GET</span> /v1/auth/session
-<span class="method">GET</span> /v1/console/overview
-<span class="method post">POST</span>/v1/console/products/{product}     enable
-<span class="method del">DEL</span> /v1/console/products/{product}     disable
-<span class="method post">POST</span>/v1/console/keys
-<span class="method del">DEL</span> /v1/console/keys/{id}</pre>
+    <h2 id="database">Stew Database</h2>
+    <p>An isolated SQL space per account with automatic schema namespacing.</p>
+    <div class="ep"><span class="m">POST</span><span class="p">/v1/database/query</span></div>
+    <div class="ep"><span class="m">GET</span><span class="p">/v1/database/tables</span></div>
+    <div class="code"><div class="code-bar"><i></i><i></i><i></i><span>query</span></div><pre>curl -X POST $BASE/v1/database/query -H "Authorization: Bearer $STEW_KEY" \
+  -H "Content-Type: application/json" -d '{"sql":"select 1 as ok","params":[]}'</pre></div>
 
-  <h2>Agents and MCP</h2>
-  <pre>claude mcp add --transport http stew-cloud https://stew-cloud.vercel.app/api/mcp \
-  --header "Authorization: Bearer $STEW_KEY"</pre>
-  <p style="margin-top:8px">Sixteen tools are exposed: memory, database, storage, vector, compute, jobs, fetch, DNS and AI chat.</p>
+    <h2 id="memory">Stew Memory</h2>
+    <p>Key-value storage for sessions, flags and agent scratchpads.</p>
+    <div class="ep"><span class="m">GET</span><span class="p">/v1/memory</span></div>
+    <div class="ep"><span class="m">PUT</span><span class="p">/v1/memory/{key}</span></div>
+    <div class="ep"><span class="m">GET</span><span class="p">/v1/memory/{key}</span></div>
+    <div class="ep"><span class="m">DELETE</span><span class="p">/v1/memory/{key}</span></div>
 
-  <h2>Errors and limits</h2>
-  <table>
-    <thead><tr><th>Status</th><th>Meaning</th><th>What to do</th></tr></thead>
-    <tbody>
-      <tr><td>400</td><td>Bad input or blocked statement</td><td>Read <code class="mono">detail</code>, fix the request</td></tr>
-      <tr><td>401</td><td>Missing, wrong or revoked key</td><td>Mint a new key in the console</td></tr>
-      <tr><td>402</td><td>Plan allowance reached</td><td>Upgrade, or wait for the monthly reset</td></tr>
-      <tr><td>403</td><td>Key not scoped for that product</td><td>Use a key with the right scope</td></tr>
-      <tr><td>404</td><td>Object not found in your account</td><td>Check the id</td></tr>
-      <tr><td>429</td><td>Daily call limit reached</td><td>Retry after the <code class="mono">Retry-After</code> header</td></tr>
-    </tbody>
-  </table>
-  <p style="margin-top:14px"><a class="btn p" href="/console?mode=signup">Create a free account</a></p>
-</main>
-<footer><div class="wrap"><span>© 2026 Stew Cloud, a MUTYINT product.</span><span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/status">Status</a></span></div></footer>
-</body>
-</html>
+    <h2 id="vector">Stew Vector</h2>
+    <p>Store embeddings and search them by similarity, with metadata filters.</p>
+    <div class="ep"><span class="m">GET</span><span class="p">/v1/vector/collections</span></div>
+    <div class="ep"><span class="m">POST</span><span class="p">/v1/vector/upsert</span></div>
+    <div class="ep"><span class="m">POST</span><span class="p">/v1/vector/query</span></div>
+    <div class="code"><div class="code-bar"><i></i><i></i><i></i><span>upsert</span></div><pre>curl -X POST $BASE/v1/vector/upsert -H "Authorization: Bearer $STEW_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"collection":"docs","items":[{"id":"1","text":"stew cloud storage"}]}'</pre></div>
+
+    <h2 id="jobs">Stew Jobs</h2>
+    <p>Queue work that must survive a restart, then poll its status.</p>
+    <div class="ep"><span class="m">POST</span><span class="p">/v1/jobs</span></div>
+    <div class="ep"><span class="m">GET</span><span class="p">/v1/jobs</span></div>
+    <div class="ep"><span class="m">GET</span><span class="p">/v1/jobs/{id}</span></div>
+
+    <h2 id="ai">Stew AI</h2>
+    <p>Chat completions, embeddings and audio transcription behind one endpoint.</p>
+    <div class="ep"><span class="m">POST</span><span class="p">/v1/chat/completions</span></div>
+    <div class="ep"><span class="m">POST</span><span class="p">/v1/embeddings</span></div>
+    <div class="ep"><span class="m">POST</span><span class="p">/v1/audio/transcriptions</span></div>
+    <div class="ep"><span class="m">GET</span><span class="p">/v1/models</span></div>
+
+    <h2 id="compute">Stew Compute</h2>
+    <p>Run code in an isolated sandbox and get real stdout back.</p>
+    <div class="ep"><span class="m">POST</span><span class="p">/v1/compute/run</span></div>
+    <div class="code"><div class="code-bar"><i></i><i></i><i></i><span>run</span></div><pre>curl -X POST $BASE/v1/compute/run -H "Authorization: Bearer $STEW_KEY" \
+  -H "Content-Type: application/json" -d '{"code":"print(6*7)"}'</pre></div>
+
+    <h2 id="network">Stew Network</h2>
+    <p>Outbound fetches, DNS lookups and an inbound webhook inbox.</p>
+    <div class="ep"><span class="m">POST</span><span class="p">/v1/network/fetch</span></div>
+    <div class="ep"><span class="m">GET</span><span class="p">/v1/network/dns</span></div>
+    <div class="ep"><span class="m">POST</span><span class="p">/v1/network/inbox</span></div>
+    <div class="ep"><span class="m">GET</span><span class="p">/v1/network/inbox/{id}</span></div>
+
+    <h2 id="keys">Keys</h2>
+    <div class="ep"><span class="m">GET</span><span class="p">/v1/keys</span></div>
+    <div class="ep"><span class="m">POST</span><span class="p">/v1/keys</span></div>
+    <div class="ep"><span class="m">DELETE</span><span class="p">/v1/keys/{id}</span></div>
+
+    <h2 id="usage">Usage</h2>
+    <div class="ep"><span class="m">GET</span><span class="p">/v1/usage</span></div>
+    <div class="ep"><span class="m">GET</span><span class="p">/v1/console/overview</span></div>
+
+    <h2 id="billing">Billing</h2>
+    <div class="ep"><span class="m">GET</span><span class="p">/v1/pricing</span></div>
+    <div class="ep"><span class="m">POST</span><span class="p">/v1/billing/checkout</span></div>
+    <div class="ep"><span class="m">GET</span><span class="p">/v1/billing/verify/{ref}</span></div>
+  </main>
+</div>
+<footer class="footer"><div class="wrap"><div class="footer-bot" style="margin-top:0;border-top:0;padding-top:0">
+  <span>© <span id="yr"></span> Stew Cloud · MUTYINT</span>
+  <span class="row" style="gap:16px"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/status">Status</a></span>
+</div></div></footer>
+<script>document.getElementById('yr').textContent=new Date().getFullYear()</script>
+</body></html>
