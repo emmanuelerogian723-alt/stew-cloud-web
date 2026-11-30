@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stew Cloud — One API for storage, database, compute, AI and more</title>
+<meta name="description" content="Stew Cloud is one API and one key for storage, database, compute, memory, AI, vector, jobs and network. Pay in naira. Works with Claude Code, agents and any software.">
+<meta property="og:title" content="Stew Cloud — the whole cloud behind one key">
+<meta property="og:description" content="Storage, database, compute, AI, vector, jobs and network. One API. Naira pricing. MCP ready.">
+<meta property="og:image" content="assets/hero.jpg">
+<meta name="theme-color" content="#070b10">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b10;--bg2:#0b121a;--card:#0e1620;--line:rgba(255,255,255,.08);--tx:#e8eef5;--mu:#8a9aab;--g:#2be38b;--g2:#10b46a;--a:#ffb454;--b:#5aa9ff;--r:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font-family:Inter,system-ui,sans-serif;line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;line-height:1.08}
+code,pre,.mono{font-family:'JetBrains Mono',monospace}
+
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;transition:.3s}
+nav.s{background:rgba(7,11,16,.78);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk';font-weight:700;font-size:20px}
+.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--g),#0a7a4a);display:grid;place-items:center;box-shadow:0 0 24px rgba(43,227,139,.45)}
+.logo i:before{content:"";width:12px;height:12px;border:2.5px solid #04140c;border-radius:4px;transform:rotate(45deg)}
+.links{display:flex;gap:28px;font-size:14.5px;color:var(--mu)}
+.links a:hover{color:var(--tx)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:12px;font-weight:600;font-size:15px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;transition:.25s;color:var(--tx)}
+.btn:hover{border-color:rgba(255,255,255,.22);transform:translateY(-1px)}
+.btn.p{background:linear-gradient(135deg,var(--g),var(--g2));color:#03140b;border:0;box-shadow:0 8px 30px rgba(43,227,139,.28)}
+.btn.p:hover{box-shadow:0 12px 40px rgba(43,227,139,.45)}
+@media(max-width:820px){.links{display:none}}
+
+/* hero */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:110px 0 70px;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero:after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(900px 500px at 20% 40%,rgba(7,11,16,.88),transparent 70%),linear-gradient(180deg,transparent 70%,var(--bg))}
+.hero .wrap{position:relative;z-index:2}
+.pill{display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border:1px solid rgba(43,227,139,.35);background:rgba(43,227,139,.08);border-radius:99px;font-size:13px;color:#a8f2cd;margin-bottom:22px}
+.pill b{width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g);animation:pl 1.8s infinite}
+@keyframes pl{50%{opacity:.3}}
+.hero h1{font-size:clamp(40px,6.6vw,84px);max-width:860px;font-weight:700}
+.hero h1 em{font-style:normal;background:linear-gradient(100deg,var(--g),#9ff7cf 45%,var(--a));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:clamp(17px,2vw,21px);color:#b3c1cf;max-width:620px;margin:24px 0 34px}
+.cta{display:flex;gap:14px;flex-wrap:wrap}
+.stats{display:flex;gap:42px;margin-top:54px;flex-wrap:wrap}
+.stat b{display:block;font-family:'Space Grotesk';font-size:34px;color:#fff}
+.stat span{font-size:13px;color:var(--mu)}
+
+/* sections */
+section{padding:110px 0;position:relative}
+.eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--g);font-weight:600;margin-bottom:14px}
+h2{font-size:clamp(30px,4.4vw,52px);max-width:760px}
+.sub{color:var(--mu);font-size:18px;max-width:640px;margin-top:16px}
+
+/* services */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:54px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:var(--r);padding:26px;overflow:hidden;transition:.35s;transform-style:preserve-3d}
+.card:before{content:"";position:absolute;inset:0;background:radial-gradient(260px 160px at var(--mx,50%) var(--my,0%),rgba(43,227,139,.16),transparent 70%);opacity:0;transition:.3s}
+.card:hover{border-color:rgba(43,227,139,.4);transform:translateY(-6px)}
+.card:hover:before{opacity:1}
+.ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;margin-bottom:18px;background:rgba(43,227,139,.1);border:1px solid rgba(43,227,139,.25)}
+.ico svg{width:23px;height:23px;stroke:var(--g);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card h3{font-size:20px;margin-bottom:8px}
+.card p{font-size:14.5px;color:var(--mu)}
+.card code{display:block;margin-top:16px;font-size:12px;color:#7fe9b8;background:rgba(0,0,0,.35);padding:8px 10px;border-radius:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* flow diagram */
+.flow{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:26px;margin-top:56px;align-items:center}
+@media(max-width:900px){.flow{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:12px}
+.chip{padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:14.5px;display:flex;align-items:center;gap:12px}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--b);box-shadow:0 0 12px var(--b)}
+.col.r .chip i{background:var(--a);box-shadow:0 0 12px var(--a)}
+.core{position:relative;border:1px solid rgba(43,227,139,.45);border-radius:24px;padding:34px;text-align:center;background:radial-gradient(400px 220px at 50% 0%,rgba(43,227,139,.16),transparent 70%),var(--card);box-shadow:0 0 70px rgba(43,227,139,.12)}
+.core h3{font-size:26px}
+.core p{color:var(--mu);margin-top:8px;font-size:14.5px}
+.core .ring{position:absolute;inset:-1px;border-radius:24px;border:1px solid transparent;background:conic-gradient(from var(--ang,0deg),transparent 70%,var(--g)) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6s linear infinite}
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes spin{to{--ang:360deg}}
+
+/* playground */
+.play{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:50px}
+@media(max-width:900px){.play{grid-template-columns:1fr}}
+.pane{background:#080e15;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mu)}
+.bar i{width:10px;height:10px;border-radius:50%;background:#2a3542}
+.bar i:nth-child(1){background:#ff5f57}.bar i:nth-child(2){background:#febc2e}.bar i:nth-child(3){background:#28c840}
+.bar span{margin-left:8px}
+.tabs{display:flex;gap:6px;padding:12px 14px 0;flex-wrap:wrap}
+.tab{padding:7px 13px;border-radius:9px;font-size:13px;color:var(--mu);cursor:pointer;border:1px solid transparent}
+.tab.on{background:rgba(43,227,139,.12);color:#9ff7cf;border-color:rgba(43,227,139,.3)}
+pre{padding:18px;font-size:13px;line-height:1.7;overflow:auto;color:#c5d3e0;min-height:230px;white-space:pre-wrap;word-break:break-word}
+.k{color:#ff9d7a}.s{color:#9ff7cf}.c{color:#5d7186}.n{color:#ffb454}
+.run{display:flex;gap:10px;padding:0 16px 16px;align-items:center}
+.run input{flex:1;background:#0b141d;border:1px solid var(--line);border-radius:10px;padding:11px 14px;color:var(--tx);font:13px 'JetBrains Mono',monospace;outline:none}
+.run input:focus{border-color:rgba(43,227,139,.5)}
+.ms{font-size:12px;color:var(--g);padding:0 16px 12px;min-height:22px}
+
+/* integrations */
+.int{display:flex;flex-wrap:wrap;gap:12px;margin-top:44px}
+.int div{padding:13px 20px;border:1px solid var(--line);border-radius:13px;background:var(--card);font-weight:600;font-size:15px;transition:.25s}
+.int div:hover{border-color:rgba(43,227,139,.4);transform:translateY(-3px)}
+.term{margin-top:32px;background:#05090e;border:1px solid var(--line);border-radius:14px;padding:18px 20px;font:13.5px/1.7 'JetBrains Mono',monospace;color:#9ff7cf;overflow:auto}
+.term .c{color:#5d7186}
+
+/* showcase */
+.show{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center}
+@media(max-width:900px){.show{grid-template-columns:1fr;gap:34px}}
+.show img{width:100%;border-radius:24px;border:1px solid var(--line);box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 80px rgba(43,227,139,.08)}
+.list{margin-top:26px;display:grid;gap:14px}
+.list div{display:flex;gap:14px;align-items:flex-start;color:#c4d0dc}
+.list div:before{content:"";flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;background:rgba(43,227,139,.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232be38b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/13px no-repeat}
+
+/* pricing */
+.price{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:54px}
+@media(max-width:1000px){.price{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.price{grid-template-columns:1fr}}
+.plan{border:1px solid var(--line);border-radius:22px;padding:28px 24px;background:var(--card);display:flex;flex-direction:column;position:relative;transition:.3s}
+.plan:hover{transform:translateY(-6px)}
+.plan.pop{border-color:rgba(43,227,139,.6);background:radial-gradient(360px 200px at 50% 0%,rgba(43,227,139,.14),transparent 70%),var(--card);box-shadow:0 0 60px rgba(43,227,139,.14)}
+.tag{position:absolute;top:-12px;left:24px;background:linear-gradient(135deg,var(--g),var(--g2));color:#03140b;font-size:11.5px;font-weight:700;padding:4px 12px;border-radius:99px;letter-spacing:.04em}
+.plan h3{font-size:22px}
+.plan .t{color:var(--mu);font-size:14px;margin:6px 0 20px;min-height:42px}
+.amt{font-family:'Space Grotesk';font-size:40px;font-weight:700}
+.amt small{font-size:15px;color:var(--mu);font-weight:500;font-family:Inter}
+.usd{font-size:13px;color:var(--mu);margin-bottom:20px}
+.plan ul{list-style:none;display:grid;gap:10px;margin-bottom:26px;flex:1}
+.plan li{font-size:14px;color:#c4d0dc;padding-left:24px;position:relative}
+.plan li:before{content:"";position:absolute;left:0;top:5px;width:12px;height:7px;border-left:2px solid var(--g);border-bottom:2px solid var(--g);transform:rotate(-45deg)}
+.plan .btn{justify-content:center}
+.toggle{display:inline-flex;margin-top:28px;border:1px solid var(--line);border-radius:12px;padding:4px;background:var(--card)}
+.toggle button{border:0;background:none;color:var(--mu);padding:9px 18px;border-radius:9px;font:600 14px Inter;cursor:pointer}
+.toggle button.on{background:rgba(43,227,139,.14);color:#9ff7cf}
+.payg{margin-top:34px;display:flex;flex-wrap:wrap;gap:10px;color:var(--mu);font-size:13.5px}
+.payg span{padding:8px 14px;border:1px dashed var(--line);border-radius:10px}
+
+/* faq */
+details{border-bottom:1px solid var(--line);padding:20px 0}
+summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between}
+summary:after{content:"+";color:var(--g);font-size:22px}
+details[open] summary:after{content:"–"}
+details p{color:var(--mu);margin-top:12px;max-width:760px}
+
+.final{text-align:center;padding:120px 0;background:radial-gradient(700px 320px at 50% 100%,rgba(43,227,139,.16),transparent 70%)}
+.final h2{margin:0 auto}
+.final .cta{justify-content:center;margin-top:34px}
+footer{border-top:1px solid var(--line);padding:38px 0;color:var(--mu);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:18px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s,transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:100;background:rgba(3,6,10,.78);backdrop-filter:blur(8px);display:none;place-items:center;padding:20px}
+.modal.on{display:grid}
+.box{width:100%;max-width:470px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:0 40px 120px rgba(0,0,0,.7)}
+.box h3{font-size:26px}
+.box p{color:var(--mu);margin:8px 0 20px;font-size:14.5px}
+.box input{width:100%;background:#0a121a;border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--tx);font:15px Inter;margin-bottom:12px;outline:none}
+.box input:focus{border-color:rgba(43,227,139,.55)}
+.keybox{background:#05090e;border:1px solid rgba(43,227,139,.4);border-radius:12px;padding:14px;font:13px 'JetBrains Mono';color:#9ff7cf;word-break:break-all;margin:14px 0}
+.x{float:right;cursor:pointer;color:var(--mu);font-size:22px;line-height:1}
+.err{color:#ff8a8a;font-size:13.5px;min-height:20px;margin-bottom:8px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<nav id="nav"><div class="wrap nav">
+  <a class="logo" href="#top"><i></i>Stew Cloud</a>
+  <div class="links"><a href="#services">Services</a><a href="#play">Playground</a><a href="#connect">Integrations</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div>
+  <a class="btn p" href="#" data-signup>Get your API key</a>
+</div></nav>
+
+<header class="hero" id="top">
+  <canvas id="gl"></canvas>
+  <div class="wrap">
+    <div class="pill"><b></b> All 8 services live · built for Nigerian developers</div>
+    <h1>The whole cloud behind <em>one key.</em></h1>
+    <p class="lead">Storage, database, compute, memory, AI, vector, jobs and network. One API your agents, Claude Code and any software can call. Pay in naira. Start free.</p>
+    <div class="cta"><a class="btn p" href="#" data-signup>Get a free API key →</a><a class="btn" href="#play">Try it live</a></div>
+    <div class="stats">
+      <div class="stat"><b data-n="8">0</b><span>cloud services, one API</span></div>
+      <div class="stat"><b data-n="16">0</b><span>MCP tools for agents</span></div>
+      <div class="stat"><b>₦0</b><span>to start, no card</span></div>
+      <div class="stat"><b id="ping">—</b><span>live API latency</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="services"><div class="wrap">
+  <div class="eyebrow rv">One platform</div>
+  <h2 class="rv">Everything an app needs. Nothing to stitch together.</h2>
+  <p class="sub rv">Each service is a clean endpoint behind the same key, the same dashboard and the same bill.</p>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section style="background:var(--bg2)"><div class="wrap">
+  <div class="eyebrow rv">How it works</div>
+  <h2 class="rv">You call Stew. Stew routes to the best infrastructure.</h2>
+  <div class="flow rv">
+    <div class="col"><div class="chip"><i></i>Stew agents</div><div class="chip"><i></i>Claude Code (MCP)</div><div class="chip"><i></i>Cursor and IDEs</div><div class="chip"><i></i>Your apps and scripts</div></div>
+    <div class="core"><div class="ring"></div><h3>Stew Cloud API</h3><p>Auth · metering · limits · routing · failover<br>One key, one dashboard, one invoice in naira</p></div>
+    <div class="col r"><div class="chip"><i></i>Object storage, zero egress</div><div class="chip"><i></i>Edge SQL database</div><div class="chip"><i></i>Fast AI inference</div><div class="chip"><i></i>Sandboxed compute</div></div>
+  </div>
+</div></section>
+
+<section id="play"><div class="wrap">
+  <div class="eyebrow rv">Live playground</div>
+  <h2 class="rv">Don't take our word. Call the real API from this page.</h2>
+  <p class="sub rv">These buttons hit the production engine right now. Get a free key to try the rest.</p>
+  <div class="play rv">
+    <div class="pane">
+      <div class="bar"><i></i><i></i><i></i><span>request</span></div>
+      <div class="tabs" id="tabs"></div>
+      <pre id="code"></pre>
+    </div>
+    <div class="pane">
+      <div class="bar"><i></i><i></i><i></i><span>response</span></div>
+      <pre id="out" style="min-height:230px"><span class="c">// press Run to call the live engine</span></pre>
+      <div class="ms" id="ms"></div>
+      <div class="run"><input id="keyin" placeholder="paste your stew_live_ key to run authed calls (optional)"><button class="btn p" id="runbtn">Run ▶</button></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="connect" style="background:var(--bg2)"><div class="wrap show">
+  <div>
+    <div class="eyebrow rv">Works with everything</div>
+    <h2 class="rv">Plug into Claude Code in one line.</h2>
+    <p class="sub rv">Stew speaks MCP and OpenAI-compatible REST, so any agent or tool can use the whole cloud without custom glue.</p>
+    <div class="term rv"><span class="c"># Claude Code</span><br>claude mcp add --transport http stew-cloud \<br>&nbsp;&nbsp;https://stew-cloud-engine.onrender.com/mcp \<br>&nbsp;&nbsp;--header "Authorization: Bearer stew_live_..."<br><br><span class="c"># any OpenAI SDK</span><br>base_url = "https://stew-cloud-engine.onrender.com/v1"</div>
+    <div class="int rv"><div>Claude Code</div><div>Stew Agents</div><div>Cursor</div><div>OpenAI SDK</div><div>LangChain</div><div>n8n</div><div>cURL</div><div>Any REST client</div></div>
+  </div>
+  <div class="rv"><img src="assets/dc.jpg" alt="Isometric glass data center in emerald light" loading="lazy"></div>
+</div></section>
+
+<section><div class="wrap show">
+  <div class="rv"><img src="assets/dev.jpg" alt="Nigerian developer building on Stew Cloud in a Lagos workspace" loading="lazy"></div>
+  <div>
+    <div class="eyebrow rv">Built for here</div>
+    <h2 class="rv">Cloud that finally bills the way you get paid.</h2>
+    <p class="sub rv">No dollar card. No surprise invoice. Plans in naira through Paystack, hard monthly allowances, and a free tier that never expires.</p>
+    <div class="list rv"><div>Pay in naira with card, transfer or USSD through Paystack</div><div>Hard limits instead of surprise bills</div><div>Scoped keys: give an agent storage only, nothing else</div><div>Frankfurt region for low latency to Africa</div><div>Your data stays yours: private database per account, signed file links</div></div>
+  </div>
+</div></section>
+
+<section id="pricing" style="background:var(--bg2)"><div class="wrap">
+  <div class="eyebrow rv">Pricing</div>
+  <h2 class="rv">Simple plans. Start free, grow when you ship.</h2>
+  <div class="toggle rv"><button class="on" data-bill="m">Monthly</button><button data-bill="y">Yearly · 2 months free</button></div>
+  <div class="price" id="price"></div>
+  <div class="payg rv" id="payg"></div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <div class="eyebrow rv">Questions</div>
+  <h2 class="rv">Straight answers.</h2>
+  <div style="margin-top:34px" class="rv">
+    <details><summary>Is Stew Cloud a new datacenter?</summary><p>No, and we say so plainly. Stew is an orchestration layer: one API, one key and one bill that routes to proven infrastructure underneath (object storage, edge SQL, fast inference). You get the simplicity without running any of it.</p></details>
+    <details><summary>Can my AI agent use it?</summary><p>Yes. Stew exposes an MCP server with 16 tools, and an OpenAI-compatible chat endpoint. Add one URL and one key to Claude Code or any MCP client and the agent can store files, query a database, run code and search memory.</p></details>
+    <details><summary>Is my data isolated from other customers?</summary><p>Yes. Every account gets its own database namespace, its own storage prefix and its own vector collections. The SQL endpoint blocks access to anything outside your namespace, and keys can be scoped to single services.</p></details>
+    <details><summary>What happens when I hit a limit?</summary><p>You get a clear error telling you which limit and how to upgrade. You are never billed for overage without a wallet top-up.</p></details>
+    <details><summary>Can I run untrusted code?</summary><p>Stew Compute runs short snippets of Python, JavaScript or Bash in a sandbox with hard CPU, memory and time limits. It is built for tool calls and quick jobs, not long-running servers.</p></details>
+  </div>
+</div></section>
+
+<section class="final"><div class="wrap">
+  <h2 class="rv">Build on the cloud made for you.</h2>
+  <div class="cta rv"><a class="btn p" href="#" data-signup>Get your free API key →</a><a class="btn" href="https://stew-cloud-engine.onrender.com/docs" target="_blank" rel="noopener">Read the API docs</a></div>
+</div></section>
+
+<footer><div class="wrap"><div>© 2026 Stew Cloud · a MUTYINT product · Made in Nigeria</div><div><a href="https://stew-cloud-engine.onrender.com/docs" target="_blank" rel="noopener">API docs</a> &nbsp;·&nbsp; <a href="https://stew-cloud-engine.onrender.com/v1/status" target="_blank" rel="noopener">Status</a></div></div></footer>
+
+<div class="modal" id="modal"><div class="box">
+  <span class="x" id="close">×</span>
+  <div id="form"><h3>Get your free key</h3><p>No card. You get all 8 services on the free plan instantly.</p>
+    <input id="email" type="email" placeholder="you@company.com" autocomplete="email">
+    <input id="name" placeholder="Your name (optional)">
+    <div class="err" id="err"></div>
+    <button class="btn p" style="width:100%;justify-content:center" id="go">Create my key</button></div>
+  <div id="done" style="display:none"><h3>You're in.</h3><p>Copy your key now. It is shown only once.</p>
+    <div class="keybox" id="key"></div>
+    <button class="btn p" style="width:100%;justify-content:center" id="copy">Copy key</button>
+    <p style="margin-top:14px;font-size:13px">Then try: <code>curl -H "Authorization: Bearer YOUR_KEY" https://stew-cloud-engine.onrender.com/v1/me</code></p></div>
+</div></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script src="app.js" type="module"></script>
+</body>
+</html>
