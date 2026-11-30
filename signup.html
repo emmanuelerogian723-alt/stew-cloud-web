@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Create your Stew Cloud account</title>
+<meta name="description" content="Create a free Stew Cloud account and get one key for storage, database, memory, vector, jobs, AI, compute and networking.">
+<meta name="theme-color" content="#05070c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/cloud.css">
+<style>
+.auth{display:grid;grid-template-columns:1.05fr .95fr;min-height:100vh}
+.auth-side{position:relative;padding:44px;display:flex;flex-direction:column;justify-content:space-between;
+  border-right:1px solid var(--line);background:radial-gradient(700px 420px at 20% 10%,rgba(47,107,255,.2),transparent 65%),rgba(6,9,15,.6)}
+.auth-main{display:flex;align-items:center;justify-content:center;padding:40px 24px}
+.form-box{width:100%;max-width:420px}
+.form-box h1{font-size:2rem;margin-bottom:8px}
+.form-box form{display:flex;flex-direction:column;gap:16px;margin-top:26px}
+.points{list-style:none;display:flex;flex-direction:column;gap:14px;margin-top:28px}
+.points li{display:flex;gap:12px;font-size:.9rem;color:var(--silk-dim)}
+.points b{color:#fff;font-weight:600}
+.keybox{display:none;margin-top:18px;padding:16px;border-radius:12px;border:1px solid rgba(52,211,153,.4);background:rgba(52,211,153,.08)}
+.keybox.show{display:block}
+.keybox code{display:block;word-break:break-all;font-family:var(--mono);font-size:.8rem;color:#b9ffe0;margin:8px 0 12px}
+@media(max-width:900px){.auth{grid-template-columns:1fr}.auth-side{display:none}}
+</style>
+</head>
+<body>
+<div class="auth">
+  <aside class="auth-side">
+    <a class="brand" href="/"><span class="mark">S</span> Stew Cloud</a>
+    <div>
+      <h2 style="font-size:2.1rem;max-width:16ch">One key. Eight products. Nothing to install.</h2>
+      <ul class="points">
+        <li><span style="color:var(--mint)">✓</span><span><b>Free forever tier</b> with every product enabled</span></li>
+        <li><span style="color:var(--mint)">✓</span><span><b>No card required</b> to create an account or a key</span></li>
+        <li><span style="color:var(--mint)">✓</span><span><b>Storage and memory on</b> the moment you sign up</span></li>
+        <li><span style="color:var(--mint)">✓</span><span><b>Usage meters</b> that show your limits before you hit them</span></li>
+      </ul>
+    </div>
+    <p class="hint">A MUTYINT product · Lagos, Nigeria</p>
+  </aside>
+
+  <main class="auth-main">
+    <div class="form-box">
+      <h1>Create your account</h1>
+      <p>Free to start. Your first key is generated instantly.</p>
+      <div class="err" id="err"></div>
+      <form id="f" novalidate>
+        <div class="field">
+          <label for="name">Full name</label>
+          <input class="input" id="name" name="name" autocomplete="name" placeholder="Emmanuel Ene" required>
+        </div>
+        <div class="field">
+          <label for="email">Work email</label>
+          <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input class="input" id="password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" required>
+          <span class="hint">Use 8+ characters. You can change it later in Settings.</span>
+        </div>
+        <label class="row" style="gap:9px;font-size:.83rem;color:var(--muted);cursor:pointer">
+          <input type="checkbox" id="marketing" checked style="accent-color:var(--blue)">
+          Send me product updates and occasional offers
+        </label>
+        <button class="btn btn-primary" id="submit" type="submit" style="width:100%;padding:13px">Create account</button>
+        <p class="hint" style="text-align:center">By continuing you agree to our <a href="/terms" style="color:var(--blue-2)">Terms</a> and <a href="/privacy" style="color:var(--blue-2)">Privacy Policy</a>.</p>
+      </form>
+
+      <div class="keybox" id="keybox">
+        <strong style="color:#fff;font-size:.9rem">Your API key — copy it now</strong>
+        <code id="newkey"></code>
+        <div class="row">
+          <button class="btn btn-ghost btn-sm" id="copykey">Copy key</button>
+          <a class="btn btn-blue btn-sm" href="/console">Open console</a>
+        </div>
+        <p class="hint" style="margin-top:10px">This key is shown once. You can create more in the console at any time.</p>
+      </div>
+
+      <p style="margin-top:24px;font-size:.88rem;color:var(--muted)">Already have an account? <a href="/login" style="color:var(--blue-2);font-weight:600">Sign in</a></p>
+    </div>
+  </main>
+</div>
+
+<script src="/assets/cloud.js"></script>
+<script>
+const err = document.getElementById('err');
+const submit = document.getElementById('submit');
+function fail(msg){ err.textContent = msg; err.classList.add('show'); }
+
+document.getElementById('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  err.classList.remove('show');
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const name = document.getElementById('name').value.trim();
+  const marketing = document.getElementById('marketing').checked;
+
+  if (!email.includes('@') || !email.split('@')[1]?.includes('.')) return fail('Enter a valid email address.');
+  if (password.length < 8) return fail('Password must be at least 8 characters.');
+
+  submit.disabled = true;
+  submit.innerHTML = '<span class="spinner"></span> Creating…';
+  try {
+    const out = await StewCloud.signup({ email, password, name, marketing });
+    if (out.api_key) {
+      document.getElementById('newkey').textContent = out.api_key;
+      document.getElementById('keybox').classList.add('show');
+      document.getElementById('f').style.display = 'none';
+      document.getElementById('copykey').onclick = async () => {
+        try { await navigator.clipboard.writeText(out.api_key); StewCloud.toast('Key copied', 'ok'); }
+        catch { StewCloud.toast('Select the key and copy manually'); }
+      };
+      StewCloud.toast('Account created', 'ok');
+    } else {
+      location.href = '/console';
+    }
+  } catch (ex) {
+    fail(ex.message || 'Could not create the account. Try again.');
+    submit.disabled = false; submit.textContent = 'Create account';
+  }
+});
+</script>
+</body>
+</html>
