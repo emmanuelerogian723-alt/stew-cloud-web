@@ -3,63 +3,84 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Privacy Policy — Stew Cloud</title>
-<meta name="description" content="What Stew Cloud collects, why, where it is stored, and how to get it removed.">
+<title>Privacy Policy · Stew Cloud</title>
+<meta name="description" content="How Stew Cloud collects, uses and protects your data.">
+<meta name="theme-color" content="#05070c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/site.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/cloud.css">
+<style>
+.legal{max-width:820px;margin-inline:auto;padding:56px 24px 90px}
+.legal h1{font-size:clamp(2rem,4vw,2.8rem);margin-bottom:10px}
+.legal h2{font-size:1.25rem;margin:38px 0 10px;color:#fff}
+.legal h3{font-size:1rem;margin:22px 0 8px;color:#fff}
+.legal p,.legal li{color:var(--muted);font-size:.94rem;line-height:1.75}
+.legal ul{margin:10px 0 0 20px;display:flex;flex-direction:column;gap:8px}
+.legal .meta{font-family:var(--mono);font-size:.74rem;color:var(--faint);letter-spacing:.08em;text-transform:uppercase}
+.legal a{color:var(--blue-2)}
+.legal table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.86rem}
+.legal th,.legal td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.legal th{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.legal td{color:var(--silk-dim)}
+</style>
 </head>
 <body>
-<header><div class="nav"><a class="brand" href="/"><span class="mark"></span>Stew Cloud</a>
-<div class="links"><a href="/">Home</a><a href="/docs">Docs</a><a href="/terms">Terms</a><a href="/console">Console</a></div></div></header>
-<main>
-  <div class="eyebrow">Legal</div>
-  <h1>Privacy Policy</h1>
-  <p class="sub">Plain language. Last updated 30 November 2026.</p>
+<header class="nav"><div class="wrap nav-in">
+  <a class="brand" href="/"><span class="mark">S</span> Stew Cloud</a>
+  <nav class="nav-links"><a href="/#products">Products</a><a href="/#pricing">Pricing</a><a href="/docs">Docs</a><a href="/status">Status</a></nav>
+  <div class="nav-cta"><a class="btn btn-ghost btn-sm" href="/login">Sign in</a><a class="btn btn-primary btn-sm" href="/signup">Start free</a></div>
+</div></header>
+<main class="legal"><span class="meta">Last updated 30 November 2026</span>
+<h1>Privacy Policy</h1>
+<p>This policy explains what Stew Cloud collects, why, and the choices you have. It applies to the website, the console and every product (Storage, Database, Memory, Vector, Jobs, AI, Compute and Network).</p>
 
-  <div class="card"><h3>The short version</h3>
-  <p>We collect the minimum needed to run your account: your email, your name if you give it, a hashed password, and metering data about how many calls and bytes you use. We never sell data, never train models on your content, and never read your stored files or database rows.</p></div>
+<h2>1. What we collect</h2>
+<ul>
+<li><b>Account data</b> — your name, email address, hashed password and plan.</li>
+<li><b>Credential data</b> — API keys are stored as one-way hashes. We never store the full key and cannot show it again after creation.</li>
+<li><b>Usage data</b> — call counts, units, timestamps and which product was used, so we can meter your plan and show you limits.</li>
+<li><b>Content you store</b> — files, memory entries, vectors, database rows and job payloads you create.</li>
+<li><b>Technical data</b> — IP address and user agent at sign-in, retained briefly for security.</li>
+</ul>
 
-  <h2>What we collect</h2>
-  <ul>
-    <li><b>Account data:</b> email address, display name, hashed password, marketing preference, timestamps.</li>
-    <li><b>Metering data:</b> per-request counts, units (bytes, tokens, seconds, rows) and the day they happened. This is what powers your usage charts and limits.</li>
-    <li><b>Content you store:</b> files, database rows, memory keys, vectors and job payloads. It is isolated per account and read only when your own key asks for it.</li>
-    <li><b>Technical data:</b> IP address and user agent are kept for sign-in sessions so you can be signed out safely.</li>
-  </ul>
+<h2>2. What we do not collect</h2>
+<p>We do not sell your data, we do not build advertising profiles, and we do not read the contents of your stored files for any purpose other than operating the service you asked for.</p>
 
-  <h2>What we do not do</h2>
-  <ul>
-    <li>We do not sell or rent personal data.</li>
-    <li>We do not use your files, rows or prompts to train models.</li>
-    <li>We do not put third-party advertising or tracking pixels on this site.</li>
-    <li>We do not read your content except when you ask support to debug a specific request.</li>
-  </ul>
+<h2>3. How we use it</h2>
+<ul>
+<li>To run your account, authenticate requests and enforce plan limits.</li>
+<li>To send transactional email (welcome, product enabled, billing receipts) and, only if you opted in, product updates you can unsubscribe from at any time.</li>
+<li>To detect abuse, fraud and attempts to access another account's data.</li>
+<li>To produce aggregate, non-identifying statistics such as total accounts and storage used.</li>
+</ul>
 
-  <h2>Where data lives</h2>
-  <p>Account records and metering live in a managed SQL database. Files live in private object storage with per-account prefixes. Both are encrypted in transit with TLS. Download links are signed and expire.</p>
+<h2>4. Isolation between accounts</h2>
+<p>Every file, database schema, memory entry and vector collection is namespaced to your account. Requests are authenticated per key and cannot address another account's resources.</p>
 
-  <h2>Payments</h2>
-  <p>Card and transfer payments are handled by our payment processor. We never see or store your card number. We receive only the outcome of a transaction and its reference.</p>
+<h2>5. Sub-processors</h2>
+<p>We use infrastructure providers for hosting, object storage, database and email delivery. They process data on our instructions and are bound by their own security commitments. A current list is available on request.</p>
 
-  <h2>Email</h2>
-  <p>We email you for account events (welcome, product enabled, receipts) and, if you opt in, occasional product updates. Every marketing email has a one-click opt-out, and you can switch it off in the console under Settings.</p>
+<h2>6. Retention</h2>
+<p>Content stays until you delete it or close your account. Usage records are retained for billing and abuse detection. Deleting your account removes your keys, files, memory entries, vectors and product configuration.</p>
 
-  <h2>Your rights</h2>
-  <p>You can export your data through the API at any time, and you can ask us to delete your account and everything attached to it. Deletion removes files, rows, keys, vectors, memory and metering. Write to <a href="mailto:privacy@stewcloud.dev" style="color:var(--mint)">privacy@stewcloud.dev</a> and we action it within 30 days.</p>
+<h2>7. Your rights</h2>
+<p>You can access, correct, export or delete your data from the console, or by emailing <a href="mailto:privacy@stewcloud.com">privacy@stewcloud.com</a>. We respond within 30 days.</p>
 
-  <h2>Retention</h2>
-  <p>Metering rows are kept for 24 months so billing disputes can be settled. Job results are kept for 30 days. Webhook inbox captures are kept for 7 days. Everything else lives until you delete it.</p>
+<h2>8. Security</h2>
+<p>Passwords use salted PBKDF2 hashing, API keys are hashed at rest, traffic is encrypted in transit, and keys can be scoped to a single product so a leaked browser key cannot reach your storage.</p>
 
-  <h2>Children</h2>
-  <p>The service is not directed at anyone under 16 and we do not knowingly hold their data.</p>
+<h2>9. Children</h2>
+<p>Stew Cloud is not directed at anyone under 16 and we do not knowingly collect data from children.</p>
 
-  <h2>Changes</h2>
-  <p>If this policy changes in a way that matters, we email account holders before the change takes effect. The date at the top always reflects the current version.</p>
+<h2>10. Changes</h2>
+<p>If this policy changes materially we will email account holders and update the date above.</p>
 
-  <h2>Contact</h2>
-  <p>Stew Cloud is a MUTYINT product, Lagos, Nigeria. Questions: <a href="mailto:privacy@stewcloud.dev" style="color:var(--mint)">privacy@stewcloud.dev</a>.</p>
-</main>
-<footer><div class="wrap"><span>© 2026 Stew Cloud, a MUTYINT product.</span><span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/status">Status</a></span></div></footer>
-</body>
-</html>
+<h2>11. Contact</h2>
+<p>Stew Cloud is a MUTYINT product, Lagos, Nigeria. Questions: <a href="mailto:privacy@stewcloud.com">privacy@stewcloud.com</a>.</p></main>
+<footer class="footer"><div class="wrap"><div class="footer-bot" style="margin-top:0;border-top:0;padding-top:0">
+  <span>© <span id="yr"></span> Stew Cloud · MUTYINT</span>
+  <span class="row" style="gap:16px"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/docs">Docs</a><a href="/status">Status</a></span>
+</div></div></footer>
+<script>document.getElementById('yr').textContent=new Date().getFullYear()</script>
+</body></html>
