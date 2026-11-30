@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy Policy — Stew Cloud</title>
+<meta name="description" content="What Stew Cloud collects, why, where it is stored, and how to get it removed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header><div class="nav"><a class="brand" href="/"><span class="mark"></span>Stew Cloud</a>
+<div class="links"><a href="/">Home</a><a href="/docs">Docs</a><a href="/terms">Terms</a><a href="/console">Console</a></div></div></header>
+<main>
+  <div class="eyebrow">Legal</div>
+  <h1>Privacy Policy</h1>
+  <p class="sub">Plain language. Last updated 30 November 2026.</p>
+
+  <div class="card"><h3>The short version</h3>
+  <p>We collect the minimum needed to run your account: your email, your name if you give it, a hashed password, and metering data about how many calls and bytes you use. We never sell data, never train models on your content, and never read your stored files or database rows.</p></div>
+
+  <h2>What we collect</h2>
+  <ul>
+    <li><b>Account data:</b> email address, display name, hashed password, marketing preference, timestamps.</li>
+    <li><b>Metering data:</b> per-request counts, units (bytes, tokens, seconds, rows) and the day they happened. This is what powers your usage charts and limits.</li>
+    <li><b>Content you store:</b> files, database rows, memory keys, vectors and job payloads. It is isolated per account and read only when your own key asks for it.</li>
+    <li><b>Technical data:</b> IP address and user agent are kept for sign-in sessions so you can be signed out safely.</li>
+  </ul>
+
+  <h2>What we do not do</h2>
+  <ul>
+    <li>We do not sell or rent personal data.</li>
+    <li>We do not use your files, rows or prompts to train models.</li>
+    <li>We do not put third-party advertising or tracking pixels on this site.</li>
+    <li>We do not read your content except when you ask support to debug a specific request.</li>
+  </ul>
+
+  <h2>Where data lives</h2>
+  <p>Account records and metering live in a managed SQL database. Files live in private object storage with per-account prefixes. Both are encrypted in transit with TLS. Download links are signed and expire.</p>
+
+  <h2>Payments</h2>
+  <p>Card and transfer payments are handled by our payment processor. We never see or store your card number. We receive only the outcome of a transaction and its reference.</p>
+
+  <h2>Email</h2>
+  <p>We email you for account events (welcome, product enabled, receipts) and, if you opt in, occasional product updates. Every marketing email has a one-click opt-out, and you can switch it off in the console under Settings.</p>
+
+  <h2>Your rights</h2>
+  <p>You can export your data through the API at any time, and you can ask us to delete your account and everything attached to it. Deletion removes files, rows, keys, vectors, memory and metering. Write to <a href="mailto:privacy@stewcloud.dev" style="color:var(--mint)">privacy@stewcloud.dev</a> and we action it within 30 days.</p>
+
+  <h2>Retention</h2>
+  <p>Metering rows are kept for 24 months so billing disputes can be settled. Job results are kept for 30 days. Webhook inbox captures are kept for 7 days. Everything else lives until you delete it.</p>
+
+  <h2>Children</h2>
+  <p>The service is not directed at anyone under 16 and we do not knowingly hold their data.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes in a way that matters, we email account holders before the change takes effect. The date at the top always reflects the current version.</p>
+
+  <h2>Contact</h2>
+  <p>Stew Cloud is a MUTYINT product, Lagos, Nigeria. Questions: <a href="mailto:privacy@stewcloud.dev" style="color:var(--mint)">privacy@stewcloud.dev</a>.</p>
+</main>
+<footer><div class="wrap"><span>© 2026 Stew Cloud, a MUTYINT product.</span><span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/status">Status</a></span></div></footer>
+</body>
+</html>

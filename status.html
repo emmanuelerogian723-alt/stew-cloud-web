@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Status — Stew Cloud</title>
+<meta name="description" content="Live health of every Stew Cloud product, checked from the browser each time you open this page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+.svc{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.02);margin-bottom:9px}
+.svc b{font-size:14.5px;font-weight:600}
+.svc .ms{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:12px;color:#7f90a3}
+.dot{width:9px;height:9px;border-radius:50%;background:#2be38b;box-shadow:0 0 10px #2be38b}
+.dot.bad{background:#ff7d9c;box-shadow:0 0 10px #ff7d9c}
+.dot.warn{background:#ffb454;box-shadow:0 0 10px #ffb454}
+.banner{border:1px solid rgba(43,227,139,.3);background:rgba(43,227,139,.08);border-radius:14px;padding:16px 18px;margin-bottom:22px;font-size:14.5px}
+</style>
+</head>
+<body>
+<header><div class="nav"><a class="brand" href="/"><span class="mark"></span>Stew Cloud</a>
+<div class="links"><a href="/">Home</a><a href="/docs">Docs</a><a href="/console">Console</a><a href="/privacy">Privacy</a></div></div></header>
+<main>
+  <div class="eyebrow">Status</div>
+  <h1>Platform status</h1>
+  <p class="sub">Checked live from your browser. Refresh for the current state.</p>
+  <div class="banner" id="banner">Checking every service…</div>
+  <div id="services"></div>
+  <div class="card"><h3>What each check means</h3>
+  <p><b>Database</b> runs a real query. <b>Storage</b> confirms the private bucket answers. <b>AI</b> asks the model gateway for its catalogue. Memory, vector, jobs, compute and network run inside the engine and report healthy whenever the API answers.</p>
+  <p class="meta">Engine uptime and version come from the live process, not a cache.</p></div>
+</main>
+<footer><div class="wrap"><span>© 2026 Stew Cloud, a MUTYINT product.</span><span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/status">Status</a></span></div></footer>
+<script>
+const NAMES = { database: "Stew Database", storage: "Stew Storage", ai: "Stew AI", memory: "Stew Memory", vector: "Stew Vector", jobs: "Stew Jobs", compute: "Stew Compute", network: "Stew Network" };
+async function run() {
+  const banner = document.getElementById("banner"), box = document.getElementById("services");
+  try {
+    const [s, h] = await Promise.all([
+      fetch("/api/v1/status", { cache: "no-store" }).then((r) => r.json()),
+      fetch("/api/health", { cache: "no-store" }).then((r) => r.json()).catch(() => ({})),
+    ]);
+    const checks = (s.services || []);
+    const extra = (s.static || []).map((n) => ({ service: n, ok: true, ms: null }));
+    const all = [...checks, ...extra];
+    const ok = all.filter((c) => c.ok).length;
+    banner.textContent = ok === all.length ? `All ${all.length} services healthy · engine up ${Math.floor((h.uptime_s || 0) / 60)} min · version ${h.version || "1.0.0"}` : `${ok} of ${all.length} services healthy right now`;
+    banner.style.borderColor = ok === all.length ? "rgba(43,227,139,.3)" : "rgba(255,180,84,.35)";
+    banner.style.background = ok === all.length ? "rgba(43,227,139,.08)" : "rgba(255,180,84,.08)";
+    box.innerHTML = all.map((c) => `<div class="svc"><span class="dot ${c.ok ? "" : "bad"}"></span><b>${NAMES[c.service] || c.service}</b>
+      <span class="ms">${c.ms != null ? c.ms + " ms" : "internal"}</span></div>`).join("");
+  } catch (e) {
+    banner.textContent = "Could not reach the status endpoint from this browser.";
+    banner.style.borderColor = "rgba(255,125,156,.4)";
+  }
+}
+run(); setInterval(run, 30000);
+</script>
+</body>
+</html>

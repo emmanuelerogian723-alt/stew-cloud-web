@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Documentation — Stew Cloud</title>
+<meta name="description" content="Authentication, every product endpoint, limits and errors for the Stew Cloud API.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header><div class="nav"><a class="brand" href="/"><span class="mark"></span>Stew Cloud</a>
+<div class="links"><a href="/">Home</a><a href="/console">Console</a><a href="/status">Status</a><a href="/privacy">Privacy</a></div></div></header>
+<main>
+  <div class="eyebrow">Reference</div>
+  <h1>Documentation</h1>
+  <p class="sub">One base URL, one header, eight products. Base: <code class="mono">https://stew-cloud.vercel.app/api</code></p>
+
+  <h2>Authentication</h2>
+  <p>Every call carries your key. Mint keys in the console, and scope one to a single product when it will live in a browser.</p>
+  <pre>Authorization: Bearer stew_live_xxxxxxxxxxxxxxxx</pre>
+  <p style="margin-top:10px">Check who you are and what your plan allows:</p>
+  <pre><span class="method">GET</span>/v1/me
+<span class="method">GET</span>/v1/usage?days=14</pre>
+
+  <h2>Storage</h2>
+  <pre><span class="method post">POST</span>/v1/storage/files        multipart file
+<span class="method">GET</span> /v1/storage/files        list
+<span class="method">GET</span> /v1/storage/files/{id}/url?expires=900
+<span class="method del">DEL</span> /v1/storage/files/{id}</pre>
+
+  <h2>Database</h2>
+  <pre><span class="method post">POST</span>/v1/database/query   {"sql":"SELECT * FROM notes","args":[]}
+<span class="method">GET</span> /v1/database/tables</pre>
+  <p style="margin-top:8px">One statement per call. Tables are namespaced per account, so two customers can both own a <code class="mono">notes</code> table without collision.</p>
+
+  <h2>Memory</h2>
+  <pre><span class="method post">PUT</span> /v1/memory/{key}   {"value":{...},"ttl":3600}
+<span class="method">GET</span> /v1/memory/{key}
+<span class="method del">DEL</span> /v1/memory/{key}
+<span class="method">GET</span> /v1/memory?prefix=session</pre>
+
+  <h2>Vector</h2>
+  <pre><span class="method post">POST</span>/v1/vector/upsert   {"collection":"notes","items":[{"text":"...","meta":{}}]}
+<span class="method post">POST</span>/v1/vector/query    {"collection":"notes","query":"...","top_k":5}
+<span class="method">GET</span> /v1/vector/collections</pre>
+
+  <h2>AI</h2>
+  <pre><span class="method post">POST</span>/v1/chat/completions   OpenAI-compatible, {"model":"stew-auto","messages":[...],"stream":true}
+<span class="method">GET</span> /v1/models
+<span class="method post">POST</span>/v1/embeddings         {"input":["text"]}
+<span class="method post">POST</span>/v1/audio/transcriptions  multipart file</pre>
+  <p style="margin-top:8px">Any OpenAI SDK works: set <code class="mono">base_url</code> to the base above and the key as the API key.</p>
+
+  <h2>Jobs</h2>
+  <pre><span class="method post">POST</span>/v1/jobs   {"kind":"webhook|email|echo","payload":{...},"delay":0}
+<span class="method">GET</span> /v1/jobs
+<span class="method">GET</span> /v1/jobs/{id}</pre>
+
+  <h2>Compute</h2>
+  <pre><span class="method post">POST</span>/v1/compute/run   {"language":"python|javascript|bash","code":"print(1)","stdin":"","timeout":8}</pre>
+  <p style="margin-top:8px">Limits are enforced by the kernel: 5s CPU, 256 MB memory, 2 MB output, no network.</p>
+
+  <h2>Network</h2>
+  <pre><span class="method post">POST</span>/v1/network/fetch    {"url":"https://example.com","method":"GET"}
+<span class="method">GET</span> /v1/network/dns?name=example.com
+<span class="method post">POST</span>/v1/network/inbox    creates a capture URL
+<span class="method">GET</span> /v1/network/inbox/{id}</pre>
+
+  <h2>Console API</h2>
+  <p>These power the dashboard and take your session token instead of an API key.</p>
+  <pre><span class="method post">POST</span>/v1/auth/signup   {"email","password","name","marketing"}
+<span class="method post">POST</span>/v1/auth/login
+<span class="method">GET</span> /v1/auth/session
+<span class="method">GET</span> /v1/console/overview
+<span class="method post">POST</span>/v1/console/products/{product}     enable
+<span class="method del">DEL</span> /v1/console/products/{product}     disable
+<span class="method post">POST</span>/v1/console/keys
+<span class="method del">DEL</span> /v1/console/keys/{id}</pre>
+
+  <h2>Agents and MCP</h2>
+  <pre>claude mcp add --transport http stew-cloud https://stew-cloud.vercel.app/api/mcp \
+  --header "Authorization: Bearer $STEW_KEY"</pre>
+  <p style="margin-top:8px">Sixteen tools are exposed: memory, database, storage, vector, compute, jobs, fetch, DNS and AI chat.</p>
+
+  <h2>Errors and limits</h2>
+  <table>
+    <thead><tr><th>Status</th><th>Meaning</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr><td>400</td><td>Bad input or blocked statement</td><td>Read <code class="mono">detail</code>, fix the request</td></tr>
+      <tr><td>401</td><td>Missing, wrong or revoked key</td><td>Mint a new key in the console</td></tr>
+      <tr><td>402</td><td>Plan allowance reached</td><td>Upgrade, or wait for the monthly reset</td></tr>
+      <tr><td>403</td><td>Key not scoped for that product</td><td>Use a key with the right scope</td></tr>
+      <tr><td>404</td><td>Object not found in your account</td><td>Check the id</td></tr>
+      <tr><td>429</td><td>Daily call limit reached</td><td>Retry after the <code class="mono">Retry-After</code> header</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:14px"><a class="btn p" href="/console?mode=signup">Create a free account</a></p>
+</main>
+<footer><div class="wrap"><span>© 2026 Stew Cloud, a MUTYINT product.</span><span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/status">Status</a></span></div></footer>
+</body>
+</html>
