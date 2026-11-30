@@ -8,6 +8,41 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
+<style>
+/* ============ light identity: white paper + lemon ============ */
+:root{
+  --paper:#ffffff; --wash:#faf8f1; --lemon:#ffe45c; --lemon-2:#f7d94a;
+  --ink:#12120f; --ink-2:#2a2a24; --muted:#6d6b60; --line:#e9e5d8; --line-2:#f2eee3;
+}
+html,body{background:var(--paper)!important;color:var(--ink)!important}
+body{background-image:radial-gradient(900px 520px at 12% -10%,#fff7c9 0%,transparent 60%),radial-gradient(760px 460px at 92% 4%,#f3f7ff 0%,transparent 62%)!important}
+h1,h2,h3,h4,h5,h6,b,strong,dd,dt,label{color:var(--ink)!important}
+p,li,small,figcaption,.sub,.muted,.hint{color:var(--muted)!important}
+a{color:var(--ink)!important}
+header,nav,.nav,.bar,.top,.topbar,.sidebar,.side{background:rgba(255,255,255,.86)!important;border-color:var(--line)!important;backdrop-filter:blur(14px)}
+.card,.prod,.panel,.tile,.kpi,.box,.stat,.feature,.item,.auth-card,.form-card,.sheet,.modal>div{
+  background:#fff!important;border:1px solid var(--line)!important;box-shadow:0 1px 2px rgba(18,18,15,.04),0 18px 40px -28px rgba(18,18,15,.28)!important;color:var(--ink)!important}
+.card:hover,.prod:hover,.tile:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(18,18,15,.05),0 28px 60px -34px rgba(18,18,15,.34)!important;border-color:#e2dcc6!important}
+.btn,.button,button{background:var(--lemon)!important;color:#141410!important;border:1px solid #eed23f!important;font-weight:650}
+.btn:hover,button:hover{background:var(--lemon-2)!important;box-shadow:0 10px 24px -14px rgba(214,178,0,.9)}
+.btn.ghost,.btn.sec,button.ghost{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+.pill,.tag,.badge,.chip{background:#fffbe8!important;color:#6b5a00!important;border:1px solid #f2e6a8!important}
+.nav a.active,.nav-item.active,.side a.active,.tab.active{background:var(--lemon)!important;color:#141410!important;border-color:#eed23f!important}
+.term,pre,code,pre *{color:#f4f2e9!important}
+.term,pre{background:#141410!important;border:1px solid #141410!important}
+code{background:#f6f3e6!important;color:#3a3a30!important;border:1px solid #ece6d2!important}
+input,select,textarea{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+input:focus,select:focus,textarea:focus{border-color:#e6c93f!important;box-shadow:0 0 0 3px #fff6c7!important;outline:none}
+table{border-color:var(--line)!important}
+th{color:var(--muted)!important;background:#fcfaf2!important}
+td,tr{border-color:var(--line-2)!important;color:var(--ink)!important}
+hr,footer{border-color:var(--line)!important}
+footer{background:#fcfaf2!important;color:var(--muted)!important}
+.meter,.bar-track{background:#f1eee1!important}
+.meter>i,.bar-fill{background:linear-gradient(90deg,var(--lemon),#ffcf33)!important}
+.switch,.toggle{background:#e8e4d6!important}
+.switch[aria-checked="true"],.toggle.on{background:var(--lemon)!important}
+</style>
 </head>
 <body>
 <header><div class="nav"><a class="brand" href="/"><span class="mark"></span>Stew Cloud</a>
