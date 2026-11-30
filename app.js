@@ -73,10 +73,10 @@ fetch(API + "/v1/products").then((r) => r.json())
 /* ── pricing ──────────────────────────────────────────────── */
 const FALLBACK_PRICING = {
   plans: [
-    { id: "free", name: "Free", price_ngn: 0, price_usd: 0, tagline: "Build and learn. No card, no timer.", features: ["Every product", "250 MB storage", "100K AI tokens", "2 keys"] },
-    { id: "builder", name: "Builder", price_ngn: 4900, price_usd: 3.5, popular: true, tagline: "For solo developers shipping real apps.", features: ["2 GB storage", "2M AI tokens", "Scoped keys", "Email support"] },
-    { id: "startup", name: "Startup", price_ngn: 19900, price_usd: 14, tagline: "For teams with customers and uptime.", features: ["10 GB storage", "20M AI tokens", "Usage webhooks", "WhatsApp support"] },
-    { id: "scale", name: "Scale", price_ngn: 79000, price_usd: 55, tagline: "High volume, dedicated attention.", features: ["50 GB storage", "200M AI tokens", "Custom limits", "SLA"] },
+    { id: "free", name: "Free", price_ngn: 0, price_usd: 0, tagline: "Build and learn. No card, no timer.", features: ["Every product", "100 MB storage", "100K AI tokens", "2 keys"] },
+    { id: "builder", name: "Builder", price_ngn: 4900, price_usd: 3.5, popular: true, tagline: "For solo developers shipping real apps.", features: ["1 GB storage", "2M AI tokens", "Scoped keys", "Email support"] },
+    { id: "startup", name: "Startup", price_ngn: 19900, price_usd: 14, tagline: "For teams with customers and uptime.", features: ["5 GB storage", "20M AI tokens", "Usage webhooks", "WhatsApp support"] },
+    { id: "scale", name: "Scale", price_ngn: 79000, price_usd: 55, tagline: "High volume, dedicated attention.", features: ["25 GB storage", "200M AI tokens", "Custom limits", "SLA"] },
   ],
 };
 let PRICING = FALLBACK_PRICING, yearly = false;
