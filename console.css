@@ -59,8 +59,8 @@ h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line
 .sb-scroll{flex:1;overflow-y:auto;padding:8px 0 12px;scrollbar-width:thin}
 .sb-scroll::-webkit-scrollbar{width:8px}
 .sb-scroll::-webkit-scrollbar-thumb{background:#1e2833;border-radius:8px}
-.grp{padding:10px 12px 4px;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#61707f}
-.nav-item{display:flex;align-items:center;gap:9px;padding:6px 12px;font-size:13px;color:var(--tx-2);border-left:2px solid transparent}
+.grp{padding:9px 12px 3px;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#61707f}
+.nav-item{display:flex;align-items:center;gap:9px;padding:5px 12px;font-size:13px;color:var(--tx-2);border-left:2px solid transparent}
 .nav-item:hover{background:var(--panel-2);color:var(--tx)}
 .nav-item.on{background:var(--panel-2);color:var(--tx);border-left-color:var(--mint);font-weight:600}
 .nav-item svg{width:15px;height:15px;flex:none;opacity:.75}
@@ -141,8 +141,8 @@ pre.code{overflow:auto;max-height:300px;margin:0;white-space:pre-wrap;word-break
 .tabs-sm button.on{background:var(--panel-2);border-color:var(--line);color:var(--tx);font-weight:600}
 
 /* chart */
-.chart{display:flex;align-items:flex-end;gap:5px;height:96px;padding-top:6px}
-.chart .bar{flex:1;background:linear-gradient(180deg,var(--mint),rgba(43,227,139,.25));border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.chart{display:flex;align-items:flex-end;justify-content:center;gap:5px;height:96px;padding-top:6px}
+.chart .bar{flex:1;max-width:38px;background:linear-gradient(180deg,var(--mint),rgba(43,227,139,.25));border-radius:3px 3px 0 0;min-height:2px;position:relative}
 .chart .bar:hover::after{content:attr(data-tip);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#0e151d;border:1px solid var(--line-2);padding:3px 6px;border-radius:5px;font-size:10.5px;white-space:nowrap;margin-bottom:4px;color:var(--tx)}
 .chart-x{display:flex;gap:5px;margin-top:5px;font-size:10px;color:#5b6a79}
 .chart-x span{flex:1;text-align:center}
