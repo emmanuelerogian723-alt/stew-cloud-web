@@ -3,454 +3,310 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Stew Cloud Console</title>
+<title>Console — Stew Cloud</title>
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#05070a;--ink2:#080c11;--panel:#0b1118;--panel2:#0e151d;--line:rgba(255,255,255,.085);--tx:#eef3f8;--mu:#8fa0b3;
---mint:#2be38b;--mint2:#0fae68;--blue:#4f8cff;--violet:#a78bfa;--amber:#ffb454;--rose:#ff7d9c;--cyan:#5ee7f5;--r:16px}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--ink);color:var(--tx);font-family:Inter,system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}
-h1,h2,h3,h4{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;line-height:1.15}
-code,pre,.mono{font-family:'JetBrains Mono',monospace}
-button{font:inherit;cursor:pointer}
-.hidden{display:none !important}
-
-/* ── auth ─────────────────────────────────────────── */
-#auth{min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr}
-@media(max-width:900px){#auth{grid-template-columns:1fr}#auth .side{display:none}}
-.side{position:relative;padding:56px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
-background:radial-gradient(600px 400px at 10% 0%,rgba(43,227,139,.16),transparent 60%),radial-gradient(700px 500px at 100% 100%,rgba(79,140,255,.18),transparent 60%),#070b10;border-right:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:11px;font-family:'Space Grotesk';font-weight:700;font-size:19px}
-.mark{width:32px;height:32px;border-radius:10px;background:conic-gradient(from 210deg,var(--mint),var(--blue),var(--violet),var(--mint));display:grid;place-items:center}
-.mark::after{content:"";width:13px;height:13px;border-radius:4px;background:#05070a;transform:rotate(45deg)}
-.side h1{font-size:clamp(30px,3.4vw,44px);margin:26px 0 16px}
-.side p{color:#a5b5c6;max-width:420px;font-size:15px}
-.side ul{list-style:none;margin-top:28px;display:grid;gap:12px}
-.side li{display:flex;gap:10px;font-size:14px;color:#b6c5d4}
-.side li b{color:var(--mint)}
-.form-wrap{display:flex;align-items:center;justify-content:center;padding:40px 22px}
-.card-form{width:100%;max-width:410px}
-.tabs{display:flex;gap:6px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:5px;margin-bottom:24px}
-.tabs button{flex:1;border:0;background:transparent;color:#8fa0b3;padding:9px;border-radius:9px;font-weight:600;font-size:14px}
-.tabs button.on{background:rgba(255,255,255,.09);color:var(--tx)}
-.field{margin-bottom:14px}
-.field label{display:block;font-size:12.5px;color:#93a4b6;margin-bottom:6px;font-weight:500}
-input,textarea,select{width:100%;background:#070b10;border:1px solid var(--line);color:var(--tx);border-radius:11px;padding:12px 13px;font-size:14.5px;outline:none;transition:.18s}
-input:focus,textarea:focus,select:focus{border-color:rgba(43,227,139,.55);box-shadow:0 0 0 3px rgba(43,227,139,.1)}
-textarea{resize:vertical;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.6}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:11px;font-weight:600;font-size:14.5px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--tx);transition:.2s}
-.btn:hover{background:rgba(255,255,255,.09)}
-.btn.p{background:linear-gradient(135deg,var(--mint),var(--mint2));color:#04140c;border:0;box-shadow:0 12px 34px -14px rgba(43,227,139,.8)}
-.btn.wide{width:100%}
-.btn.sm{padding:8px 13px;font-size:13px;border-radius:9px}
-.btn.ghost{background:transparent}
-.btn.danger{color:#ffb3c2;border-color:rgba(255,125,156,.3)}
-.btn:disabled{opacity:.55;cursor:not-allowed}
-.err{color:#ff9db1;font-size:13px;min-height:18px;margin:6px 0}
-.check{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:#8fa0b3;margin:6px 0 18px}
-.check input{width:auto;margin-top:2px}
-.tiny{font-size:12px;color:#7e8fa2}
-.tiny a{color:var(--mint)}
-
-/* ── app shell ────────────────────────────────────── */
-#app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
-@media(max-width:900px){#app{grid-template-columns:1fr}.sidebar{display:none}}
-.sidebar{border-right:1px solid var(--line);background:#070b10;padding:20px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
-.sidebar .brand{font-size:17px;padding:6px 8px 18px}
-.nav-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:10px;color:#93a4b6;font-size:14px;font-weight:500;cursor:pointer;border:1px solid transparent}
-.nav-item:hover{background:rgba(255,255,255,.04);color:var(--tx)}
-.nav-item.on{background:rgba(43,227,139,.1);color:#c9f7e2;border-color:rgba(43,227,139,.22)}
-.nav-item .dotOn{width:6px;height:6px;border-radius:50%;background:var(--mint);margin-left:auto;box-shadow:0 0 8px var(--mint)}
-.nav-item .dotOff{width:6px;height:6px;border-radius:50%;background:#3a4756;margin-left:auto}
-.plan-card{margin-top:auto;border:1px solid var(--line);border-radius:13px;padding:14px;background:linear-gradient(180deg,rgba(43,227,139,.09),rgba(255,255,255,.02))}
-.plan-card b{font-family:'Space Grotesk';font-size:15px}
-.plan-card p{font-size:12px;color:#8fa0b3;margin:4px 0 10px}
-.main{min-width:0}
-.topbar{display:flex;align-items:center;gap:14px;padding:16px 26px;border-bottom:1px solid var(--line);background:rgba(5,7,10,.75);backdrop-filter:blur(12px);position:sticky;top:0;z-index:20}
-.topbar h2{font-size:19px}
-.topbar .spacer{flex:1}
-.badge{font-size:11.5px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:#a9b8c8;background:rgba(255,255,255,.03)}
-.badge.mint{color:#8ef2c2;border-color:rgba(43,227,139,.3);background:rgba(43,227,139,.1)}
-.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--violet));display:grid;place-items:center;font-weight:700;font-size:13px;color:#06101c;text-transform:uppercase}
-.content{padding:26px;max-width:1180px}
-.view{display:none}
-.view.on{display:block}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.panel{border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,rgba(16,23,32,.9),rgba(9,13,18,.92));padding:20px}
-.panel h3{font-size:15.5px;margin-bottom:4px}
-.panel .hint{font-size:12.5px;color:#7f90a3;margin-bottom:14px}
-.stat b{display:block;font-family:'Space Grotesk';font-size:26px;margin-top:4px}
-.stat span{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:#7f90a3}
-.bar{height:7px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:12px}
-.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--mint),var(--blue))}
-.bar.warn i{background:linear-gradient(90deg,var(--amber),var(--rose))}
-.prod{border:1px solid var(--line);border-radius:15px;padding:16px;background:rgba(255,255,255,.022);display:flex;flex-direction:column;gap:10px}
-.prod.on{border-color:rgba(43,227,139,.28);background:rgba(43,227,139,.05)}
-.prod-top{display:flex;align-items:center;gap:10px}
-.prod-top h4{font-size:14.5px;flex:1}
-.pico{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:14px}
-.prod p{font-size:12.5px;color:#8798ab;min-height:34px}
-.switch{width:40px;height:22px;border-radius:99px;background:#28323f;position:relative;transition:.2s;border:0;flex:0 0 auto}
-.switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#8fa0b3;transition:.2s}
-.switch.on{background:rgba(43,227,139,.32)}
-.switch.on::after{left:21px;background:var(--mint)}
-.meter{font-size:11.5px;color:#7f90a3}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{text-align:left;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#75879a;padding:8px 10px;border-bottom:1px solid var(--line);font-weight:600}
-td{padding:10px;border-bottom:1px solid rgba(255,255,255,.05);color:#c2cfdc}
-tr:last-child td{border-bottom:0}
-.empty{text-align:center;color:#75879a;font-size:13px;padding:28px 10px}
-.row-inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.out{background:#05080c;border:1px solid var(--line);border-radius:11px;padding:13px;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#9ff7cf;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;margin-top:12px}
-.chat{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto;padding-right:4px}
-.msg{padding:11px 13px;border-radius:12px;font-size:13.5px;max-width:88%;white-space:pre-wrap}
-.msg.me{background:rgba(79,140,255,.16);border:1px solid rgba(79,140,255,.28);align-self:flex-end}
-.msg.ai{background:rgba(255,255,255,.04);border:1px solid var(--line);align-self:flex-start}
-.toast{position:fixed;right:20px;bottom:20px;z-index:100;display:flex;flex-direction:column;gap:8px}
-.toast div{background:#0e151d;border:1px solid var(--line);border-left:3px solid var(--mint);border-radius:10px;padding:11px 14px;font-size:13px;color:#d6e2ee;box-shadow:0 18px 40px -20px #000;animation:in .25s}
-.toast div.bad{border-left-color:var(--rose)}
-@keyframes in{from{opacity:0;transform:translateY(8px)}}
-.keybox{display:flex;gap:8px;align-items:center;background:#05080c;border:1px solid var(--line);border-radius:11px;padding:11px 12px;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#9ff7cf;overflow:auto}
-.tabline{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.tabline button{border:1px solid var(--line);background:rgba(255,255,255,.03);color:#93a4b6;border-radius:9px;padding:7px 12px;font-size:12.5px}
-.tabline button.on{background:rgba(43,227,139,.12);color:#c9f7e2;border-color:rgba(43,227,139,.3)}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:820px){.split{grid-template-columns:1fr}}
-
-/* ============ light identity: white paper + lemon ============ */
-:root{
-  --paper:#ffffff; --wash:#faf8f1; --lemon:#ffe45c; --lemon-2:#f7d94a;
-  --ink:#12120f; --ink-2:#2a2a24; --muted:#6d6b60; --line:#e9e5d8; --line-2:#f2eee3;
-}
-html,body{background:var(--paper)!important;color:var(--ink)!important}
-body{background-image:radial-gradient(900px 520px at 12% -10%,#fff7c9 0%,transparent 60%),radial-gradient(760px 460px at 92% 4%,#f3f7ff 0%,transparent 62%)!important}
-h1,h2,h3,h4,h5,h6,b,strong,dd,dt,label{color:var(--ink)!important}
-p,li,small,figcaption,.sub,.muted,.hint{color:var(--muted)!important}
-a{color:var(--ink)!important}
-header,nav,.nav,.bar,.top,.topbar,.sidebar,.side{background:rgba(255,255,255,.86)!important;border-color:var(--line)!important;backdrop-filter:blur(14px)}
-.card,.prod,.panel,.tile,.kpi,.box,.stat,.feature,.item,.auth-card,.form-card,.sheet,.modal>div{
-  background:#fff!important;border:1px solid var(--line)!important;box-shadow:0 1px 2px rgba(18,18,15,.04),0 18px 40px -28px rgba(18,18,15,.28)!important;color:var(--ink)!important}
-.card:hover,.prod:hover,.tile:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(18,18,15,.05),0 28px 60px -34px rgba(18,18,15,.34)!important;border-color:#e2dcc6!important}
-.btn,.button,button{background:var(--lemon)!important;color:#141410!important;border:1px solid #eed23f!important;font-weight:650}
-.btn:hover,button:hover{background:var(--lemon-2)!important;box-shadow:0 10px 24px -14px rgba(214,178,0,.9)}
-.btn.ghost,.btn.sec,button.ghost{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important}
-.pill,.tag,.badge,.chip{background:#fffbe8!important;color:#6b5a00!important;border:1px solid #f2e6a8!important}
-.nav a.active,.nav-item.active,.side a.active,.tab.active{background:var(--lemon)!important;color:#141410!important;border-color:#eed23f!important}
-.term,pre,code,pre *{color:#f4f2e9!important}
-.term,pre{background:#141410!important;border:1px solid #141410!important}
-code{background:#f6f3e6!important;color:#3a3a30!important;border:1px solid #ece6d2!important}
-input,select,textarea{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important}
-input:focus,select:focus,textarea:focus{border-color:#e6c93f!important;box-shadow:0 0 0 3px #fff6c7!important;outline:none}
-table{border-color:var(--line)!important}
-th{color:var(--muted)!important;background:#fcfaf2!important}
-td,tr{border-color:var(--line-2)!important;color:var(--ink)!important}
-hr,footer{border-color:var(--line)!important}
-footer{background:#fcfaf2!important;color:var(--muted)!important}
-.meter,.bar-track{background:#f1eee1!important}
-.meter>i,.bar-fill{background:linear-gradient(90deg,var(--lemon),#ffcf33)!important}
-.switch,.toggle{background:#e8e4d6!important}
-.switch[aria-checked="true"],.toggle.on{background:var(--lemon)!important}
-
-#app,.app,.shell{background:#fbf9f2!important}
-#auth,.auth,.auth-wrap{background:linear-gradient(180deg,#fffdf4,#ffffff)!important}
-
-</style>
+<link rel="stylesheet" href="/console.css">
 </head>
 <body>
 
-<!-- ─────────────────────────── auth ─────────────────────────── -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8v8a2 2 0 0 1-1 1.7l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 16V8a2 2 0 0 1 1-1.7l7-4a2 2 0 0 1 2 0l7 4A2 2 0 0 1 21 8z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></symbol>
+<symbol id="i-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
+<symbol id="i-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5z"/><path d="m3 7 9 5 9-5M12 12v10"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 18-6-6 6-6M15 6l6 6-6 6"/></symbol>
+<symbol id="i-net" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.8 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.8-3.8-9S9.5 5.7 12 3z"/></symbol>
+<symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M6 8.5v7M8.5 6h4a3 3 0 0 1 3 3v.5"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l2 2M14 9l2 2"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5S20 17 20 21"/></symbol>
+<symbol id="i-cog" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7l-5-5z"/><path d="M14 2v5h5M9 13h6M9 17h6"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></symbol>
+</defs></svg>
+
+<!-- ───────────────────────── auth ───────────────────────── -->
 <div id="auth">
-  <div class="side">
-    <div>
-      <a class="brand" href="/"><span class="mark"></span>Stew Cloud</a>
-      <h1>Everything you build,<br>on one key.</h1>
-      <p>Storage, database, memory, vector search, jobs, AI, compute and network. Switch on what you need, leave the rest off.</p>
-      <ul>
-        <li><b>✓</b> Free tier with no card and no expiry</li>
-        <li><b>✓</b> One API, one bill, priced in naira</li>
-        <li><b>✓</b> Every product metered separately</li>
-      </ul>
+  <div class="auth-card">
+    <div class="auth-brand"><span class="mark">S</span> Stew Cloud</div>
+    <h1 id="auth-title">Sign in to the console</h1>
+    <p class="sub">One account, eight products, one key. Your console covers every service.</p>
+    <div class="switch" role="tablist">
+      <button id="tab-in" class="on" role="tab">Sign in</button>
+      <button id="tab-up" role="tab">Create account</button>
     </div>
-    <p class="tiny">© 2026 Stew Cloud, a MUTYINT product.</p>
-  </div>
-  <div class="form-wrap">
-    <div class="card-form">
-      <div class="tabs" id="authtabs">
-        <button data-m="signup" class="on">Create account</button>
-        <button data-m="login">Sign in</button>
-      </div>
-
-      <form id="signupForm" autocomplete="on">
-        <h2 style="font-size:24px;margin-bottom:6px">Start building</h2>
-        <p class="tiny" style="margin-bottom:20px">Free plan, 100 MB storage, 100K AI tokens a month.</p>
-        <div class="field"><label for="su-name">Full name</label><input id="su-name" name="name" placeholder="Ada Obi" autocomplete="name"></div>
-        <div class="field"><label for="su-email">Work email</label><input id="su-email" name="email" type="email" placeholder="you@company.com" autocomplete="email" required></div>
-        <div class="field"><label for="su-pass">Password</label><input id="su-pass" name="password" type="password" placeholder="At least 8 characters" autocomplete="new-password" required></div>
-        <label class="check"><input type="checkbox" id="su-marketing" checked> Send me product updates and tips. You can turn this off any time.</label>
-        <div class="err" id="su-err"></div>
-        <button class="btn p wide" type="submit" id="su-btn">Create my account</button>
-        <p class="tiny" style="margin-top:14px">By continuing you agree to our <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
+    <div id="auth-msg"></div>
+    <form id="auth-form">
+      <div class="field"><label for="a-email">Email</label><input id="a-email" name="email" type="email" autocomplete="username" required placeholder="you@company.com"></div>
+      <div class="field" id="name-field" hidden><label for="a-name">Full name</label><input id="a-name" name="name" autocomplete="name" placeholder="Rejoice Gideon"></div>
+      <div class="field"><label for="a-pass">Password</label><input id="a-pass" name="password" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters"></div>
+      <button class="btn btn-primary btn-block" id="auth-submit" type="submit">Sign in</button>
+    </form>
+    <div class="sep"></div>
+    <details>
+      <summary class="link" style="cursor:pointer">Sign in with an API key instead</summary>
+      <form id="key-form" style="margin-top:10px">
+        <div class="field"><label for="a-key">Stew key</label><input id="a-key" name="key" placeholder="stew_live_…" required><div class="hint">Keys are shown once. Lost it? Create a new one after signing in.</div></div>
+        <button class="btn btn-block" type="submit">Use this key</button>
       </form>
-
-      <form id="loginForm" class="hidden" autocomplete="on">
-        <h2 style="font-size:24px;margin-bottom:6px">Welcome back</h2>
-        <p class="tiny" style="margin-bottom:20px">Sign in to your console.</p>
-        <div class="field"><label for="li-email">Email</label><input id="li-email" name="email" type="email" placeholder="you@company.com" autocomplete="email" required></div>
-        <div class="field"><label for="li-pass">Password</label><input id="li-pass" name="password" type="password" placeholder="Your password" autocomplete="current-password" required></div>
-        <div class="err" id="li-err"></div>
-        <button class="btn p wide" type="submit" id="li-btn">Sign in</button>
-      </form>
-    </div>
+    </details>
+    <p class="sub" style="margin:16px 0 0;text-align:center"><a class="link" href="/">← Back to stewcloud.com</a></p>
   </div>
 </div>
 
-<!-- ─────────────────────────── console ─────────────────────────── -->
-<div id="app" class="hidden">
-  <aside class="sidebar">
-    <a class="brand" href="/"><span class="mark"></span>Stew Cloud</a>
-    <div class="nav-item on" data-view="overview">Overview</div>
-    <div class="nav-item" data-view="storage">Storage<span class="dotOff" data-dot="storage"></span></div>
-    <div class="nav-item" data-view="database">Database<span class="dotOff" data-dot="database"></span></div>
-    <div class="nav-item" data-view="memory">Memory<span class="dotOff" data-dot="memory"></span></div>
-    <div class="nav-item" data-view="vector">Vector<span class="dotOff" data-dot="vector"></span></div>
-    <div class="nav-item" data-view="ai">AI<span class="dotOff" data-dot="ai"></span></div>
-    <div class="nav-item" data-view="jobs">Jobs<span class="dotOff" data-dot="jobs"></span></div>
-    <div class="nav-item" data-view="compute">Compute<span class="dotOff" data-dot="compute"></span></div>
-    <div class="nav-item" data-view="network">Network<span class="dotOff" data-dot="network"></span></div>
-    <div class="nav-item" data-view="keys">API keys</div>
-    <div class="nav-item" data-view="settings">Settings</div>
-    <div class="plan-card">
-      <b id="planName">Free</b>
-      <p id="planLine">100 MB storage · 1,000 calls a day</p>
-      <button class="btn sm wide" id="upgradeBtn">Upgrade plan</button>
+<!-- ───────────────────────── app ───────────────────────── -->
+<div id="app" hidden>
+  <aside class="sb" id="sb">
+    <div class="sb-ws" id="ws">
+      <div class="ws-av" id="ws-av">S</div>
+      <div class="ws-txt"><div class="ws-name" id="ws-name">Workspace</div><div class="ws-plan" id="ws-plan">Free plan</div></div>
     </div>
+    <div class="sb-new"><button class="btn btn-primary btn-block" id="btn-new"><svg width="14" height="14"><use href="#i-plus"/></svg> New</button></div>
+    <nav class="sb-scroll" id="nav">
+      <div class="grp">Overview</div>
+      <a class="nav-item" data-view="overview"><svg><use href="#i-grid"/></svg> Dashboard</a>
+      <a class="nav-item" data-view="products"><svg><use href="#i-box"/></svg> Products</a>
+      <div class="grp">Products</div>
+      <a class="nav-item" data-view="storage"><svg><use href="#i-up"/></svg> Storage <span class="nav-dot" data-dot="storage"></span></a>
+      <a class="nav-item" data-view="database"><svg><use href="#i-db"/></svg> Database <span class="nav-dot" data-dot="database"></span></a>
+      <a class="nav-item" data-view="memory"><svg><use href="#i-clock"/></svg> Memory <span class="nav-dot" data-dot="memory"></span></a>
+      <a class="nav-item" data-view="vector"><svg><use href="#i-cube"/></svg> Vector <span class="nav-dot" data-dot="vector"></span></a>
+      <a class="nav-item" data-view="jobs"><svg><use href="#i-branch"/></svg> Jobs <span class="nav-dot" data-dot="jobs"></span></a>
+      <a class="nav-item" data-view="ai"><svg><use href="#i-spark"/></svg> AI <span class="nav-dot" data-dot="ai"></span></a>
+      <a class="nav-item" data-view="compute"><svg><use href="#i-code"/></svg> Compute <span class="nav-dot" data-dot="compute"></span></a>
+      <a class="nav-item" data-view="network"><svg><use href="#i-net"/></svg> Network <span class="nav-dot" data-dot="network"></span></a>
+      <div class="grp">Platform</div>
+      <a class="nav-item" data-view="vault"><svg><use href="#i-branch"/></svg> Vault</a>
+      <a class="nav-item" data-view="keys"><svg><use href="#i-key"/></svg> API keys</a>
+      <div class="grp">Account</div>
+      <a class="nav-item" data-view="usage"><svg><use href="#i-chart"/></svg> Usage</a>
+      <a class="nav-item" data-view="billing"><svg><use href="#i-card"/></svg> Billing</a>
+      <a class="nav-item" data-view="profile"><svg><use href="#i-user"/></svg> Profile</a>
+      <a class="nav-item" data-view="settings"><svg><use href="#i-cog"/></svg> Settings</a>
+      <div class="grp">Resources</div>
+      <a class="nav-item" href="/docs"><svg><use href="#i-doc"/></svg> Documentation</a>
+      <a class="nav-item" href="/status"><svg><use href="#i-net"/></svg> Status</a>
+    </nav>
+    <div class="sb-foot"><a class="nav-item" id="btn-out"><svg><use href="#i-user"/></svg> Sign out</a></div>
   </aside>
 
-  <div class="main">
-    <div class="topbar">
-      <h2 id="pageTitle">Overview</h2>
-      <span class="badge mint" id="planBadge">Free</span>
-      <div class="spacer"></div>
-      <span class="badge" id="callsBadge">0 calls today</span>
-      <div class="avatar" id="avatar">S</div>
-      <button class="btn sm ghost" id="logoutBtn">Sign out</button>
-    </div>
+  <header class="top">
+    <button class="btn btn-sm burger" id="burger" aria-label="Menu">☰</button>
+    <div class="crumbs"><span>Workspace</span><span class="sep">/</span><b id="crumb">Dashboard</b></div>
+    <div class="search"><svg width="13" height="13" style="opacity:.5"><use href="#i-search"/></svg><input id="nav-search" placeholder="Jump to…" aria-label="Jump to a page"><kbd>/</kbd></div>
+    <span class="pill lemon" id="plan-pill">Free</span>
+    <div class="av" id="top-av">S</div>
+  </header>
 
-    <div class="content">
-      <!-- overview -->
-      <section class="view on" id="view-overview">
-        <div class="grid2" style="margin-bottom:16px">
-          <div class="panel stat"><span>Calls today</span><b id="ovCalls">0</b><div class="bar" id="ovCallsBar"><i style="width:0"></i></div></div>
-          <div class="panel stat"><span>Products on</span><b id="ovProducts">0 / 8</b><p class="meter" id="ovProductsHint">Turn on what you need</p></div>
-          <div class="panel stat"><span>Storage used</span><b id="ovStorage">0 MB</b><div class="bar" id="ovStorageBar"><i style="width:0"></i></div></div>
-          <div class="panel stat"><span>Jobs</span><b id="ovJobs">0</b><p class="meter" id="ovJobsHint">nothing queued</p></div>
-        </div>
+  <main class="main">
+    <div id="notice"></div>
 
-        <div class="panel" style="margin-bottom:16px">
-          <div class="row-inline" style="justify-content:space-between">
-            <div><h3>Your products</h3><p class="hint">Enable a product to unlock its page and its API scope.</p></div>
-            <button class="btn sm" id="refreshBtn">Refresh</button>
-          </div>
-          <div class="grid2" id="prodGrid"></div>
+    <section class="view" id="v-overview" hidden>
+      <div class="phead"><div><h1>Dashboard</h1><p>Everything on your account, at a glance.</p></div>
+        <div class="actions"><a class="btn" href="/docs">Docs</a><button class="btn btn-primary" data-go="keys">Create API key</button></div></div>
+      <div class="grid g4" style="margin-bottom:14px">
+        <div class="card stat"><div class="k">Calls today</div><div class="v" id="s-calls">0</div><div class="d" id="s-calls-d">of 1,000 allowed</div></div>
+        <div class="card stat"><div class="k">Products enabled</div><div class="v" id="s-products">0</div><div class="d">of 8 available</div></div>
+        <div class="card stat"><div class="k">Files stored</div><div class="v" id="s-files">0</div><div class="d" id="s-files-d">0 B used</div></div>
+        <div class="card stat"><div class="k">API keys</div><div class="v" id="s-keys">0</div><div class="d" id="s-keys-d">0 revoked</div></div>
+      </div>
+      <div class="grid g-2-1" style="margin-bottom:14px">
+        <div class="card">
+          <div class="card-h"><h2>Calls, last 14 days</h2><span class="sub" id="chart-sub"></span><div class="right"><a class="link" data-go="usage">View usage</a></div></div>
+          <div class="card-b"><div class="chart" id="chart"></div><div class="chart-x" id="chart-x"></div></div>
         </div>
+        <div class="card">
+          <div class="card-h"><h2>Recent activity</h2><div class="right"><a class="link" data-go="usage">All</a></div></div>
+          <div class="card-b" style="padding:0" id="feed"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Products</h2><span class="sub">Turn a product on to use its API</span><div class="right"><a class="link" data-go="products">Manage</a></div></div>
+        <div id="ov-products"></div>
+      </div>
+    </section>
 
-        <div class="split">
-          <div class="panel">
-            <h3>Quick start</h3>
-            <p class="hint">Your key works on every product you enable.</p>
-            <div class="keybox" id="quickKey">No key yet</div>
-            <div class="row-inline" style="margin-top:12px">
-              <button class="btn sm" id="copyQuick">Copy key</button>
-              <button class="btn sm ghost" data-go="keys">Manage keys</button>
-              <a class="btn sm ghost" href="/docs" target="_blank" rel="noopener">Docs</a>
-            </div>
-            <pre class="out" style="color:#a9c7ff">curl -H "Authorization: Bearer $STEW_KEY" \
-  /api/v1/me</pre>
-          </div>
-          <div class="panel">
-            <h3>Recent activity</h3>
-            <p class="hint">Sign ins, product changes and key events.</p>
-            <table><tbody id="activityBody"><tr><td class="empty">Nothing yet</td></tr></tbody></table>
-          </div>
-        </div>
-      </section>
+    <section class="view" id="v-products" hidden>
+      <div class="phead"><div><h1>Products</h1><p>Each product is a real service with its own endpoint and quota.</p></div></div>
+      <div class="card"><div id="products-table"></div>
+        <div class="card-f">Disabled products refuse API calls with a 403 until you turn them back on.</div></div>
+    </section>
 
-      <!-- storage -->
-      <section class="view" id="view-storage">
-        <div class="panel">
-          <h3>Storage</h3><p class="hint">Upload a file, then copy a signed link that expires.</p>
-          <div class="row-inline">
-            <input type="file" id="fileInput" style="max-width:320px">
-            <button class="btn p sm" id="uploadBtn">Upload</button>
-            <span class="badge" id="storageUsed">0 MB used</span>
-          </div>
-          <table style="margin-top:16px"><thead><tr><th>Name</th><th>Size</th><th>Uploaded</th><th></th></tr></thead><tbody id="fileBody"></tbody></table>
-        </div>
-      </section>
+    <section class="view" id="v-keys" hidden>
+      <div class="phead"><div><h1>API keys</h1><p>Keys authenticate every product. Scope a key to limit what it can reach.</p></div>
+        <div class="actions"><button class="btn btn-primary" id="new-key">Create key</button></div></div>
+      <div class="card"><div id="keys-table"></div></div>
+    </section>
 
-      <!-- database -->
-      <section class="view" id="view-database">
-        <div class="split">
-          <div class="panel">
-            <h3>SQL console</h3><p class="hint">One statement at a time. Your tables are private to this account.</p>
-            <textarea id="sqlInput" rows="7">CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY, body TEXT)</textarea>
-            <div class="row-inline" style="margin-top:10px">
-              <button class="btn p sm" id="runSql">Run</button>
-              <button class="btn sm ghost" id="loadTables">List tables</button>
-            </div>
-            <div class="out" id="sqlOut">Ready.</div>
-          </div>
-          <div class="panel">
-            <h3>Tables</h3><p class="hint">Created by your queries.</p>
-            <table><tbody id="tableBody"><tr><td class="empty">No tables yet</td></tr></tbody></table>
-          </div>
-        </div>
-      </section>
+    <section class="view" id="v-usage" hidden>
+      <div class="phead"><div><h1>Usage</h1><p>Metered per product, per day. The same numbers we bill from.</p></div></div>
+      <div class="grid g4" style="margin-bottom:14px">
+        <div class="card stat"><div class="k">Calls today</div><div class="v" id="u-calls">0</div><div class="d" id="u-cap">cap 1,000</div></div>
+        <div class="card stat"><div class="k">AI tokens this month</div><div class="v" id="u-tokens">0</div><div class="d" id="u-tokens-cap">cap 100K</div></div>
+        <div class="card stat"><div class="k">Storage used</div><div class="v" id="u-bytes">0 B</div><div class="d" id="u-bytes-cap">cap 100 MB</div></div>
+        <div class="card stat"><div class="k">Jobs queued</div><div class="v" id="u-jobs">0</div><div class="d" id="u-jobs-cap">cap 500 / mo</div></div>
+      </div>
+      <div class="card"><div class="card-h"><h2>By product, today</h2></div><div id="usage-table"></div></div>
+    </section>
 
-      <!-- memory -->
-      <section class="view" id="view-memory">
-        <div class="split">
-          <div class="panel">
-            <h3>Write a value</h3><p class="hint">JSON or plain text. Optional TTL in seconds.</p>
-            <div class="field"><label>Key</label><input id="memKey" placeholder="session/42"></div>
-            <div class="field"><label>Value</label><textarea id="memVal" rows="5">{"name":"Ada","plan":"free"}</textarea></div>
-            <div class="field"><label>TTL (seconds, blank = never)</label><input id="memTtl" placeholder="3600"></div>
-            <div class="row-inline"><button class="btn p sm" id="memSave">Save</button><button class="btn sm" id="memGet">Read</button><button class="btn sm danger" id="memDel">Delete</button></div>
-            <div class="out" id="memOut">Ready.</div>
-          </div>
-          <div class="panel">
-            <h3>Keys</h3><p class="hint">Everything stored for this account.</p>
-            <table><tbody id="memBody"><tr><td class="empty">No keys yet</td></tr></tbody></table>
-          </div>
-        </div>
-      </section>
+    <section class="view" id="v-billing" hidden>
+      <div class="phead"><div><h1>Billing</h1><p>Pay in naira with Paystack. Limits are hard caps, so a bug cannot run up a bill.</p></div></div>
+      <div class="grid g-2-1">
+        <div class="card"><div class="card-h"><h2>Current plan</h2></div>
+          <div class="card-b"><div style="display:flex;align-items:baseline;gap:8px"><div style="font:600 26px 'Space Grotesk'" id="bill-plan">Free</div><div class="pill" id="bill-price">₦0</div></div>
+            <p style="color:var(--mu);font-size:12.5px;margin-top:6px" id="bill-tagline"></p>
+            <div class="sep"></div><dl class="kv" id="bill-limits"></dl></div>
+          <div class="card-f" id="bill-foot">Upgrade any time; your limits change immediately after payment.</div></div>
+        <div class="card"><div class="card-h"><h2>Change plan</h2></div><div id="plans"></div></div>
+      </div>
+    </section>
 
-      <!-- vector -->
-      <section class="view" id="view-vector">
-        <div class="split">
-          <div class="panel">
-            <h3>Add to a collection</h3><p class="hint">One item per line. Embeddings are generated for you.</p>
-            <div class="field"><label>Collection</label><input id="vecCol" value="notes"></div>
-            <div class="field"><label>Items</label><textarea id="vecItems" rows="5">Lagos is the commercial capital of Nigeria.
-Abuja is the federal capital territory.
-Kano is the largest city in northern Nigeria.</textarea></div>
-            <button class="btn p sm" id="vecUp">Upsert</button>
-          </div>
-          <div class="panel">
-            <h3>Search</h3><p class="hint">Cosine similarity over your collection.</p>
-            <div class="field"><label>Query</label><input id="vecQ" value="which city is the capital"></div>
-            <button class="btn sm" id="vecSearch">Search</button>
-            <div class="out" id="vecOut">Ready.</div>
-          </div>
-        </div>
-      </section>
+    <section class="view" id="v-storage" hidden>
+      <div class="phead"><div><h1>Storage</h1><p>Object storage on Cloudflare R2. Zero egress fees.</p></div>
+        <div class="actions"><label class="btn btn-primary" for="file-input">Upload file</label><input id="file-input" type="file" hidden></div></div>
+      <div class="card"><div class="card-h"><h2>Files</h2><span class="sub" id="st-sub"></span></div><div id="storage-table"></div>
+        <div class="card-f" id="st-foot">Signed links expire. Share links stay public until you revoke them.</div></div>
+    </section>
 
-      <!-- ai -->
-      <section class="view" id="view-ai">
-        <div class="panel">
-          <h3>AI playground</h3><p class="hint">OpenAI-compatible. Model routing and fallback happen behind the key.</p>
-          <div class="row-inline" style="margin-bottom:12px">
-            <select id="aiModel" style="max-width:220px"><option>stew-auto</option><option>stew-fast</option><option>stew-smart</option></select>
-            <span class="badge" id="aiTokens">0 tokens this month</span>
-          </div>
-          <div class="chat" id="chatLog"></div>
-          <div class="row-inline" style="margin-top:12px">
-            <input id="aiInput" placeholder="Ask anything" style="flex:1;min-width:200px">
-            <button class="btn p sm" id="aiSend">Send</button>
-          </div>
+    <section class="view" id="v-database" hidden>
+      <div class="phead"><div><h1>Database</h1><p>Real SQL over your own namespaced tables. One statement per call.</p></div>
+        <div class="actions"><button class="btn" id="db-tables">Tables</button></div></div>
+      <div class="grid g-2-1">
+        <div class="card"><div class="card-h"><h2>SQL editor</h2><div class="right"><span class="pill off" id="db-ms">—</span></div></div>
+          <div class="card-b"><textarea class="code" id="db-sql" rows="6">select * from invoices limit 20</textarea>
+            <div class="row" style="margin-top:9px"><button class="btn btn-primary" id="db-run">Run query</button><button class="btn" id="db-sample">Sample table</button></div></div>
         </div>
-      </section>
+        <div class="card"><div class="card-h"><h2>Your tables</h2></div><div id="db-tables-list"></div></div>
+      </div>
+      <div class="card" style="margin-top:14px"><div class="card-h"><h2>Result</h2><span class="sub" id="db-result-sub"></span></div><div id="db-result"></div></div>
+    </section>
 
-      <!-- jobs -->
-      <section class="view" id="view-jobs">
-        <div class="split">
-          <div class="panel">
-            <h3>Queue a job</h3><p class="hint">echo runs in the worker, webhook calls your URL, email sends through Stew Mail.</p>
-            <div class="field"><label>Kind</label><select id="jobKind"><option>echo</option><option>webhook</option><option>email</option></select></div>
-            <div class="field"><label>Payload (JSON)</label><textarea id="jobPayload" rows="5">{"message":"hello"}</textarea></div>
-            <div class="field"><label>Delay in seconds</label><input id="jobDelay" value="0"></div>
-            <button class="btn p sm" id="jobCreate">Queue</button>
-            <div class="out" id="jobOut">Ready.</div>
-          </div>
-          <div class="panel">
-            <h3>Recent jobs</h3><p class="hint">Newest first.</p>
-            <table><thead><tr><th>Kind</th><th>Status</th><th>Created</th></tr></thead><tbody id="jobBody"></tbody></table>
-          </div>
-        </div>
-      </section>
+    <section class="view" id="v-memory" hidden>
+      <div class="phead"><div><h1>Memory</h1><p>Key-value state with a TTL. Good for agent sessions and short-lived flags.</p></div></div>
+      <div class="grid g-2-1">
+        <div class="card"><div class="card-h"><h2>Write a key</h2></div><div class="card-b">
+          <div class="field"><label for="mem-key">Key</label><input id="mem-key" placeholder="session/123"></div>
+          <div class="field"><label for="mem-val">Value (JSON or text)</label><textarea class="code" id="mem-val" rows="4">{"step": 3}</textarea></div>
+          <div class="field"><label for="mem-ttl">TTL seconds (0 = no expiry)</label><input id="mem-ttl" type="number" value="3600" min="0"></div>
+          <button class="btn btn-primary" id="mem-save">Save</button></div></div>
+        <div class="card"><div class="card-h"><h2>Read a key</h2></div><div class="card-b">
+          <div class="field"><label for="mem-get">Key</label><input id="mem-get" placeholder="session/123"></div>
+          <button class="btn" id="mem-read">Read</button><pre class="code" id="mem-out" style="margin-top:9px" hidden></pre></div></div>
+      </div>
+    </section>
 
-      <!-- compute -->
-      <section class="view" id="view-compute">
-        <div class="panel">
-          <h3>Compute sandbox</h3><p class="hint">Hard CPU, memory and time limits. No network inside.</p>
-          <div class="row-inline" style="margin-bottom:10px">
-            <select id="cmpLang" style="max-width:180px"><option>python</option><option>javascript</option><option>bash</option></select>
-            <span class="badge" id="cmpQuota">0s today</span>
-          </div>
-          <textarea id="cmpCode" rows="8">import sys
-print(sum(i * i for i in range(1000)))</textarea>
-          <button class="btn p sm" id="cmpRun" style="margin-top:10px">Run</button>
-          <div class="out" id="cmpOut">Ready.</div>
-        </div>
-      </section>
+    <section class="view" id="v-vector" hidden>
+      <div class="phead"><div><h1>Vector</h1><p>Semantic search without a vector database vendor.</p></div></div>
+      <div class="grid g2">
+        <div class="card"><div class="card-h"><h2>Upsert documents</h2></div><div class="card-b">
+          <div class="field"><label for="vec-col">Collection</label><input id="vec-col" value="kb"></div>
+          <div class="field"><label for="vec-text">One document per line</label><textarea class="code" id="vec-text" rows="5">Stew Cloud bills in naira through Paystack
+Object storage has zero egress fees</textarea></div>
+          <button class="btn btn-primary" id="vec-up">Upsert</button></div></div>
+        <div class="card"><div class="card-h"><h2>Query</h2></div><div class="card-b">
+          <div class="field"><label for="vec-q">Search text</label><input id="vec-q" placeholder="how do I pay in naira"></div>
+          <div class="field"><label for="vec-k">Results</label><input id="vec-k" type="number" value="3" min="1" max="20"></div>
+          <button class="btn" id="vec-search">Search</button></div></div>
+      </div>
+      <div class="card" style="margin-top:14px"><div class="card-h"><h2>Matches</h2></div><div id="vec-res"></div></div>
+    </section>
 
-      <!-- network -->
-      <section class="view" id="view-network">
-        <div class="split">
-          <div class="panel">
-            <h3>Safe fetch</h3><p class="hint">Blocks private ranges and metadata endpoints.</p>
-            <div class="field"><label>URL</label><input id="netUrl" value="https://example.com"></div>
-            <button class="btn p sm" id="netFetch">Fetch</button>
-            <div class="out" id="netOut">Ready.</div>
-          </div>
-          <div class="panel">
-            <h3>Webhook inbox</h3><p class="hint">Create a capture URL and send anything to it.</p>
-            <button class="btn sm" id="inboxNew">Create inbox</button>
-            <div class="out" id="inboxOut">No inbox yet.</div>
-          </div>
-        </div>
-      </section>
+    <section class="view" id="v-jobs" hidden>
+      <div class="phead"><div><h1>Jobs</h1><p>Durable background work with delays and retries. Survives restarts.</p></div>
+        <div class="actions"><button class="btn" id="jobs-refresh">Refresh</button></div></div>
+      <div class="card" style="margin-bottom:14px"><div class="card-h"><h2>Queue a job</h2></div><div class="card-b">
+        <div class="row"><div class="field"><label for="job-kind">Kind</label><select id="job-kind"><option value="echo">echo</option><option value="webhook">webhook</option></select></div>
+        <div class="field"><label for="job-delay">Delay seconds</label><input id="job-delay" type="number" value="0" min="0"></div></div>
+        <div class="field"><label for="job-payload">Payload (JSON)</label><textarea class="code" id="job-payload" rows="3">{"n": 42}</textarea></div>
+        <button class="btn btn-primary" id="job-add">Queue job</button></div></div>
+      <div class="card"><div class="card-h"><h2>Jobs</h2></div><div id="jobs-table"></div></div>
+    </section>
 
-      <!-- keys -->
-      <section class="view" id="view-keys">
-        <div class="panel">
-          <h3>API keys</h3><p class="hint">Keys are shown once. Scope one to a single product when it lives in a browser.</p>
-          <div class="row-inline" style="margin-bottom:14px">
-            <input id="keyLabel" placeholder="label (e.g. production)" style="max-width:240px">
-            <input id="keyScopes" placeholder="scopes: * or storage,database" style="max-width:280px">
-            <button class="btn p sm" id="keyCreate">Create key</button>
-          </div>
-          <div class="keybox hidden" id="newKeyBox"></div>
-          <table style="margin-top:14px"><thead><tr><th>Label</th><th>Prefix</th><th>Scopes</th><th>Last used</th><th></th></tr></thead><tbody id="keyBody"></tbody></table>
-        </div>
-      </section>
+    <section class="view" id="v-ai" hidden>
+      <div class="phead"><div><h1>AI</h1><p>OpenAI-compatible. Several models behind one alias, with fallback.</p></div></div>
+      <div class="card"><div class="card-h"><h2>Playground</h2>
+        <div class="right"><select id="ai-model" class="btn btn-sm"><option value="stew-auto">stew-auto</option><option value="stew-fast">stew-fast</option><option value="stew-smart">stew-smart</option></select></div></div>
+        <div class="card-b"><div id="ai-log" style="display:grid;gap:8px;margin-bottom:10px;max-height:280px;overflow:auto"></div>
+          <div class="row"><textarea class="code" id="ai-in" rows="2" placeholder="Ask anything…" style="flex:3"></textarea><button class="btn btn-primary" id="ai-send" style="flex:0 0 auto">Send</button></div></div></div>
+    </section>
 
-      <!-- settings -->
-      <section class="view" id="view-settings">
-        <div class="split">
-          <div class="panel">
-            <h3>Account</h3><p class="hint" id="accLine"></p>
-            <div class="field"><label>New password</label><input id="newPass" type="password" placeholder="At least 8 characters"></div>
-            <button class="btn sm" id="savePass">Update password</button>
-            <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-            <label class="check"><input type="checkbox" id="optMarketing"> Email me product updates and tips</label>
-            <button class="btn sm" id="savePrefs">Save preferences</button>
-          </div>
-          <div class="panel">
-            <h3>Plan</h3><p class="hint" id="planHint"></p>
-            <div id="upgradeList" class="row-inline"></div>
-          </div>
-        </div>
-      </section>
-    </div>
-  </div>
+    <section class="view" id="v-compute" hidden>
+      <div class="phead"><div><h1>Compute</h1><p>Run short code with hard CPU, memory and time limits.</p></div></div>
+      <div class="card"><div class="card-h"><h2>Sandbox</h2>
+        <div class="right"><select id="co-lang" class="btn btn-sm"><option value="python">python</option><option value="javascript">javascript</option><option value="bash">bash</option></select></div></div>
+        <div class="card-b"><textarea class="code" id="co-code" rows="6">print(sum(i*i for i in range(10)))</textarea>
+          <div class="row" style="margin-top:9px"><button class="btn btn-primary" id="co-run">Run</button><span class="pill off" id="co-meta">—</span></div></div>
+        <div class="card-h" style="border-top:1px solid var(--line)"><h2>Output</h2></div>
+        <div class="card-b"><pre class="code" id="co-out">Run something to see output.</pre></div></div>
+    </section>
+
+    <section class="view" id="v-network" hidden>
+      <div class="phead"><div><h1>Network</h1><p>Safe outbound fetch, DNS lookups and throwaway webhook inboxes.</p></div></div>
+      <div class="grid g2">
+        <div class="card"><div class="card-h"><h2>Fetch a URL</h2><span class="sub">SSRF-safe</span></div><div class="card-b">
+          <div class="field"><label for="net-url">URL</label><input id="net-url" value="https://api.github.com/zen"></div>
+          <button class="btn btn-primary" id="net-go">Fetch</button><pre class="code" id="net-out" style="margin-top:9px" hidden></pre></div></div>
+        <div class="card"><div class="card-h"><h2>DNS</h2></div><div class="card-b">
+          <div class="field"><label for="net-host">Hostname</label><input id="net-host" value="example.com"></div>
+          <button class="btn" id="net-dns">Look up</button><pre class="code" id="net-dns-out" style="margin-top:9px" hidden></pre></div></div>
+      </div>
+      <div class="card" style="margin-top:14px"><div class="card-h"><h2>Webhook inbox</h2><div class="right"><button class="btn btn-sm" id="inbox-new">New inbox</button></div></div>
+        <div id="inbox-body"></div></div>
+    </section>
+
+    <section class="view" id="v-vault" hidden>
+      <div class="phead"><div><h1>Vault</h1><p>Documents stored as real git commits in your private repo. History comes free.</p></div></div>
+      <div class="grid g-2-1">
+        <div class="card"><div class="card-h"><h2>Write a document</h2></div><div class="card-b">
+          <div class="field"><label for="vault-path">Path</label><input id="vault-path" value="config/app.json"></div>
+          <div class="field"><label for="vault-body">Content</label><textarea class="code" id="vault-body" rows="6">{"plan": "builder"}</textarea></div>
+          <div class="row"><button class="btn btn-primary" id="vault-save">Commit</button><button class="btn" id="vault-load">Load</button></div>
+          <div id="vault-msg" style="margin-top:9px"></div></div></div>
+        <div class="card"><div class="card-h"><h2>Documents</h2><div class="right"><button class="btn btn-sm" id="vault-refresh">Refresh</button></div></div><div id="vault-list"></div></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-profile" hidden>
+      <div class="phead"><div><h1>Profile</h1><p>How your account appears across Stew Cloud.</p></div></div>
+      <div class="grid g-2-1">
+        <div class="card"><div class="card-h"><h2>Your details</h2></div><div class="card-b">
+          <form id="profile-form">
+            <div class="row"><div class="field"><label for="p-name">Full name</label><input id="p-name" name="name" placeholder="Rejoice Gideon"></div>
+              <div class="field"><label for="p-company">Company</label><input id="p-company" name="company" placeholder="MUTYINT"></div></div>
+            <div class="row"><div class="field"><label for="p-use">What you are building</label><input id="p-use" name="use_case" placeholder="WhatsApp agents for SMEs"></div>
+              <div class="field"><label for="p-phone">Phone</label><input id="p-phone" name="phone" placeholder="+234…"></div></div>
+            <button class="btn btn-primary" type="submit">Save profile</button><span id="p-msg" style="margin-left:9px;font-size:12.5px;color:var(--mint)"></span>
+          </form></div></div>
+        <div class="card"><div class="card-h"><h2>Account</h2></div><div class="card-b"><dl class="kv" id="acct-kv"></dl></div></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-settings" hidden>
+      <div class="phead"><div><h1>Settings</h1><p>Password, email preferences and sessions.</p></div></div>
+      <div class="grid g2">
+        <div class="card"><div class="card-h"><h2>Change password</h2></div><div class="card-b">
+          <form id="pw-form"><div class="field"><label for="pw-new">New password</label><input id="pw-new" type="password" minlength="8" required autocomplete="new-password"></div>
+          <button class="btn" type="submit">Update password</button><span id="pw-msg" style="margin-left:9px;font-size:12.5px;color:var(--mint)"></span></form></div></div>
+        <div class="card"><div class="card-h"><h2>Email preferences</h2></div><div class="card-b">
+          <form id="pref-form"><label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:11px"><input type="checkbox" id="pref-marketing" name="marketing" checked> Product and platform updates by email</label>
+          <button class="btn" type="submit">Save preference</button><span id="pref-msg" style="margin-left:9px;font-size:12.5px;color:var(--mint)"></span></form></div></div>
+      </div>
+      <div class="card danger" style="margin-top:14px"><div class="card-h"><h2>Session</h2></div><div class="card-b">
+        <p style="color:var(--mu);font-size:12.5px;margin-bottom:10px">Signing out revokes this browser session. API keys keep working until you revoke them.</p>
+        <button class="btn btn-danger" id="sign-out">Sign out of this browser</button></div></div>
+    </section>
+  </main>
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="/console.js?v=6" defer></script>
+<script src="/console.js" defer></script>
 </body>
 </html>
