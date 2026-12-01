@@ -38,7 +38,20 @@
     if (!res.ok) {
       const msg = data.detail || data.error || data.message || `Request failed (${res.status})`;
       const err = new Error(typeof msg === "string" ? msg : JSON.stringify(msg));
-      err.status = res.status; throw err;
+      err.status = res.status;
+      // A product that is switched off should not look like a broken button:
+      // turn it on for this workspace and retry the same request once.
+      const off = /^Stew (\w+) is turned off/i.exec(err.message);
+      if (off && opts.autoEnable !== false) {
+        const pid = off[1].toLowerCase();
+        try {
+          await fetch(BASE + "/v1/console/products/" + pid, { method: "POST", headers: { Authorization: "Bearer " + TOKEN } });
+          toast("Turned " + off[1] + " on for this workspace");
+          if (OVERVIEW) renderOverview().catch(() => {});
+          return api(path, { ...opts, autoEnable: false });
+        } catch (_) { /* fall through to the original error */ }
+      }
+      throw err;
     }
     return data;
   }
@@ -49,6 +62,12 @@
     t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2600);
   }
   const notice = (html) => { $("#notice").innerHTML = html || ""; };
+
+  window.addEventListener("error", (e) => toast(e.message || "Something failed", true));
+  window.addEventListener("unhandledrejection", (e) => {
+    const m = (e.reason && e.reason.message) || "Something failed";
+    if (!/^Stew \w+ is turned off/i.test(m)) toast(m, true);
+  });
 
   /* ── auth ────────────────────────────────────────── */
   let MODE = "in";

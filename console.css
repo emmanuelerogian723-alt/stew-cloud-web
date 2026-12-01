@@ -168,3 +168,14 @@ pre.code{overflow:auto;max-height:300px;margin:0;white-space:pre-wrap;word-break
   .phead{flex-wrap:wrap}
   .phead .actions{margin-left:0;width:100%}
 }
+
+.toast{position:fixed;right:18px;bottom:18px;z-index:90;max-width:340px;padding:11px 14px;border-radius:9px;background:#0d131b;border:1px solid var(--line-2);color:var(--tx);font-size:12.5px;line-height:1.45;box-shadow:0 12px 32px rgba(0,0,0,.45);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .18s,transform .18s}
+.toast.show{opacity:1;transform:none}
+#notice:empty{display:none}
+#notice{margin:0 0 16px;padding:11px 13px;border-radius:9px;border:1px solid rgba(255,228,92,.35);background:rgba(255,228,92,.07);font-size:12.5px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(3,6,10,.72);padding:18px}
+.modal[hidden]{display:none}
+.modal-card{width:min(440px,100%);background:#0b1017;border:1px solid var(--line-2);border-radius:12px;padding:18px}
+.modal-card h2{font-size:15px;margin:0 0 6px}
+.modal-card p{color:var(--mu);font-size:12.5px;margin:0 0 14px;line-height:1.5}
+.modal-row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
