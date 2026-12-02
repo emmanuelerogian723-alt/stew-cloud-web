@@ -122,6 +122,9 @@
     paintIdentity();
     paintDots();
     route(location.hash.replace("#", "") || "overview");
+    const av = $("#top-av"), ws = $("#ws");
+    if (av) { av.style.cursor = "pointer"; av.onclick = () => (location.hash = "profile"); }
+    if (ws) { ws.style.cursor = "pointer"; ws.onclick = () => (location.hash = "profile"); }
   }
 
   function paintIdentity() {
@@ -165,7 +168,11 @@
   window.addEventListener("hashchange", () => route(location.hash.replace("#", "") || "overview"));
   document.addEventListener("click", (e) => {
     const go = e.target.closest("[data-go]");
-    if (go) { location.hash = go.dataset.go; }
+    if (go) { location.hash = go.dataset.go; return; }
+    const nv = e.target.closest(".nav-item[data-view]");
+    if (nv) { e.preventDefault(); location.hash = nv.dataset.view; return; }
+    const any = e.target.closest("[data-view]");
+    if (any && any.dataset.view) { e.preventDefault(); location.hash = any.dataset.view; }
   });
   $("#burger").onclick = () => $("#sb").classList.toggle("open");
   $("#nav-search").addEventListener("keydown", (e) => {
@@ -784,11 +791,91 @@
     } catch (err) { $("#pref-msg").style.color = "var(--rose)"; $("#pref-msg").textContent = err.message; }
   };
 
+
+  const encKey = (k) => String(k).split("/").map(encodeURIComponent).join("/");
+
+  async function renderMemory() {
+    $("#mem-save").onclick = async () => {
+      const key = $("#mem-key").value.trim();
+      if (!key) return toast("A key is required", true);
+      let val = $("#mem-val").value;
+      try { val = JSON.parse(val); } catch { /* plain text is fine */ }
+      const ttl = Number($("#mem-ttl").value || 0);
+      const b = $("#mem-save"); b.disabled = true;
+      try { await api(`/v1/memory/${encKey(key)}`, { method: "PUT", body: { value: val, ttl } }); toast("Saved " + key); }
+      catch (e) { toast(e.message, true); } finally { b.disabled = false; }
+    };
+    $("#mem-read").onclick = async () => {
+      const key = $("#mem-get").value.trim();
+      if (!key) return toast("A key is required", true);
+      const out = $("#mem-out"); out.hidden = false; out.textContent = "reading…";
+      try { const r = await api(`/v1/memory/${encKey(key)}`); out.textContent = JSON.stringify(r.value, null, 2); }
+      catch (e) { out.textContent = e.message; }
+    };
+  }
+
+  async function renderVector() {
+    $("#vec-up").onclick = async () => {
+      const collection = $("#vec-col").value.trim() || "kb";
+      const items = $("#vec-text").value.split("\n").map((t) => t.trim()).filter(Boolean).map((t) => ({ text: t }));
+      if (!items.length) return toast("Add at least one line of text", true);
+      const b = $("#vec-up"); b.disabled = true;
+      try { const r = await api("/v1/vector/upsert", { method: "POST", body: { collection, items } }); toast(`Upserted ${r.upserted} document${r.upserted === 1 ? "" : "s"}`); }
+      catch (e) { toast(e.message, true); } finally { b.disabled = false; }
+    };
+    $("#vec-search").onclick = async () => {
+      const collection = $("#vec-col").value.trim() || "kb";
+      const query = $("#vec-q").value.trim();
+      if (!query) return toast("Type something to search for", true);
+      const top_k = Number($("#vec-k").value || 3);
+      const box = $("#vec-res"); box.innerHTML = `<div class="card-b dim">Searching…</div>`;
+      try {
+        const r = await api("/v1/vector/query", { method: "POST", body: { collection, query, top_k } });
+        const m = r.matches || [];
+        box.innerHTML = m.length
+          ? `<table class="tbl"><thead><tr><th class="right">Score</th><th>Document</th></tr></thead><tbody>` +
+            m.map((x) => `<tr><td class="right dim">${Number(x.score || 0).toFixed(3)}</td><td>${esc(x.text)}</td></tr>`).join("") +
+            `</tbody></table>`
+          : `<div class="empty"><h3>No matches</h3><p>Upsert some documents first, then search again.</p></div>`;
+      } catch (e) { box.innerHTML = `<div class="card-b"><div class="err">${esc(e.message)}</div></div>`; }
+    };
+  }
+
+  async function renderCompute() {
+    $("#co-run").onclick = async () => {
+      const btn = $("#co-run"), meta = $("#co-meta"), out = $("#co-out");
+      btn.disabled = true; meta.textContent = "running…";
+      try {
+        const r = await api("/v1/compute/run", { method: "POST", body: { language: $("#co-lang").value, code: $("#co-code").value } });
+        out.textContent = (r.stdout || "") + (r.stderr ? "\n[stderr]\n" + r.stderr : "") || "(no output)";
+        meta.textContent = `exit ${r.exit_code}` + (r.timed_out ? " · timed out" : "");
+      } catch (e) { out.textContent = e.message; meta.textContent = "failed"; }
+      finally { btn.disabled = false; }
+    };
+  }
+
+  async function renderSettings() {
+    if (SESSION?.account) $("#pref-marketing").checked = !!SESSION.account.marketing;
+    $("#pw-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const msg = $("#pw-msg"); msg.textContent = "saving…";
+      try { await api("/v1/auth/password", { method: "POST", body: { password: $("#pw-new").value } }); msg.textContent = "Password updated"; $("#pw-new").value = ""; }
+      catch (err) { msg.textContent = err.message; }
+    };
+    $("#pref-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const msg = $("#pref-msg"); msg.textContent = "saving…";
+      try { const r = await api("/v1/auth/preferences", { method: "POST", body: { marketing: $("#pref-marketing").checked } }); msg.textContent = r.marketing ? "Updates on" : "Updates off"; }
+      catch (err) { msg.textContent = err.message; }
+    };
+    $("#sign-out").onclick = () => signOut();
+  }
+
   const RENDER = {
     overview: renderOverview, products: renderProducts, keys: renderKeys, usage: renderUsage,
-    billing: renderBilling, storage: renderStorage, database: renderDatabase, memory: async () => {},
-    vector: async () => {}, jobs: renderJobs, ai: renderAi, compute: async () => {},
-    network: renderInbox, providers: renderProviders, vault: renderVault, profile: renderProfile, settings: async () => {},
+    billing: renderBilling, storage: renderStorage, database: renderDatabase, memory: renderMemory,
+    vector: renderVector, jobs: renderJobs, ai: renderAi, compute: renderCompute,
+    network: renderInbox, providers: renderProviders, vault: renderVault, profile: renderProfile, settings: renderSettings,
   };
 
   $("#btn-new").onclick = () => { location.hash = "keys"; setTimeout(() => $("#new-key").click(), 60); };
