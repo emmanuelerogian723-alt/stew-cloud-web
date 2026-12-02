@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("stew-theme")||"light";document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
 <link rel="stylesheet" href="/console.css">
 </head>
 <body>
@@ -105,6 +106,7 @@
     <button class="btn btn-sm burger" id="burger" aria-label="Menu">☰</button>
     <div class="crumbs"><span>Workspace</span><span class="sep">/</span><b id="crumb">Dashboard</b></div>
     <div class="search"><svg width="13" height="13" style="opacity:.5"><use href="#i-search"/></svg><input id="nav-search" placeholder="Jump to…" aria-label="Jump to a page"><kbd>/</kbd></div>
+    <button class="theme-btn" id="theme-toggle" aria-label="Toggle light and dark theme" title="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
     <span class="pill lemon" id="plan-pill">Free</span>
     <div class="av" id="top-av">S</div>
   </header>
@@ -120,6 +122,19 @@
         <div class="card stat"><div class="k">Products enabled</div><div class="v" id="s-products">0</div><div class="d">of 8 available</div></div>
         <div class="card stat"><div class="k">Files stored</div><div class="v" id="s-files">0</div><div class="d" id="s-files-d">0 B used</div></div>
         <div class="card stat"><div class="k">API keys</div><div class="v" id="s-keys">0</div><div class="d" id="s-keys-d">0 revoked</div></div>
+      </div>
+      <div class="grid g-2-1" style="margin-bottom:14px">
+        <div class="card"><div class="card-h"><h2>Regional footprint</h2><span class="sub">Where Stew Cloud actually runs</span>
+          <div class="right"><button class="btn btn-sm" id="map-refresh">Refresh</button></div></div>
+          <div class="mapwrap"><svg id="worldmap" viewBox="0 0 1000 500" role="img" aria-label="World map of Stew Cloud regions"></svg>
+            <div class="maptip" id="maptip" hidden></div></div>
+          <div class="maplegend"><span><i class="lg act"></i>Active</span><span><i class="lg res"></i>Reserved</span><span><i class="lg pln"></i>Planned, not built</span></div>
+          <div id="region-list" class="region-list"></div></div>
+        <div class="card"><div class="card-h"><h2>Storage across all stacks</h2><span class="sub">Measured, not estimated</span></div>
+          <div class="card-b"><div class="bigtotal"><span id="tot-used">--</span><small id="tot-of"></small></div>
+            <div class="meter"><i id="tot-bar" style="width:0"></i></div>
+            <div id="stack-rows" class="stack-rows"></div>
+            <p class="dim fine" id="stack-note"></p></div></div>
       </div>
       <div class="grid g-2-1" style="margin-bottom:14px">
         <div class="card">
@@ -173,7 +188,7 @@
     </section>
 
     <section class="view" id="v-storage" hidden>
-      <div class="phead"><div><h1>Storage</h1><p>Object storage on Cloudflare R2. Zero egress fees.</p></div>
+      <div class="phead"><div><h1>Storage</h1><p>Object storage with zero egress fees.</p></div>
         <div class="actions"><label class="btn btn-primary" for="file-input">Upload file</label><input id="file-input" type="file" hidden></div></div>
       <div class="card"><div class="card-h"><h2>Files</h2><span class="sub" id="st-sub"></span></div><div id="storage-table"></div>
         <div class="card-f" id="st-foot">Signed links expire. Share links stay public until you revoke them.</div></div>
@@ -255,7 +270,7 @@ Object storage has zero egress fees</textarea></div>
       <div class="phead"><div><h1>Network</h1><p>Safe outbound fetch, DNS lookups and throwaway webhook inboxes.</p></div></div>
       <div class="grid g2">
         <div class="card"><div class="card-h"><h2>Fetch a URL</h2><span class="sub">SSRF-safe</span></div><div class="card-b">
-          <div class="field"><label for="net-url">URL</label><input id="net-url" value="https://api.github.com/zen"></div>
+          <div class="field"><label for="net-url">URL</label><input id="net-url" value="https://example.com"></div>
           <button class="btn btn-primary" id="net-go">Fetch</button><pre class="code" id="net-out" style="margin-top:9px" hidden></pre></div></div>
         <div class="card"><div class="card-h"><h2>DNS</h2></div><div class="card-b">
           <div class="field"><label for="net-host">Hostname</label><input id="net-host" value="example.com"></div>

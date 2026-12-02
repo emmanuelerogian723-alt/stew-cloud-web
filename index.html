@@ -104,13 +104,30 @@ pre i{color:var(--tx-3);font-style:normal}
 .status-strip b{color:var(--tx);font-weight:500}
 @media(max-width:900px){.g3{grid-template-columns:1fr}.prices{grid-template-columns:repeat(2,1fr)}.foot .cols{grid-template-columns:1fr 1fr}.navlinks{display:none}}
 @media(max-width:620px){.prices{grid-template-columns:1fr}.g2{grid-template-columns:1fr}.hero{padding-top:52px}}
+
+.g4s{grid-template-columns:repeat(4,1fr)}
+.road{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--line);display:grid;gap:1px}
+.rrow{display:grid;grid-template-columns:96px 1fr;gap:18px;align-items:start;background:var(--bg);padding:18px 22px}
+.rrow b{font-size:14px;font-weight:600}.rrow p{color:var(--tx-2);font-size:13px;margin-top:3px}
+.rs{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;padding:3px 8px;border-radius:999px;border:1px solid var(--line-2);color:var(--tx-3);text-align:center;margin-top:2px}
+.rs.done{color:var(--mint);border-color:rgba(43,227,139,.35)}.rs.next{color:var(--lemon);border-color:rgba(255,228,92,.35)}
+.faq{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.faq details{border-bottom:1px solid var(--line);padding:0 22px;background:var(--bg)}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer;padding:17px 0;font-size:14.5px;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--tx-3);font-family:var(--mono)}
+.faq details[open] summary::after{content:"\2212"}
+.faq details p{color:var(--tx-2);font-size:13.5px;line-height:1.65;padding:0 0 18px;max-width:720px}
+@media(max-width:900px){.g4s{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.g4s{grid-template-columns:1fr}.rrow{grid-template-columns:1fr;gap:8px}}
 </style>
 </head>
 <body>
 <nav class="top"><div class="wrap">
   <a class="brand" href="/"><span class="mark"></span>Stew Cloud</a>
   <div class="navlinks">
-    <a href="#products">Products</a><a href="#code">Developers</a><a href="#pricing">Pricing</a>
+    <a href="#products">Products</a><a href="#code">Developers</a><a href="#how">How it works</a><a href="#infra">Infrastructure</a><a href="#pricing">Pricing</a>
     <a href="/docs">Docs</a><a href="/status">Status</a>
   </div>
   <div class="nav-right">
@@ -120,7 +137,7 @@ pre i{color:var(--tx-3);font-style:normal}
 </div></nav>
 
 <header class="hero"><div class="wrap"><div class="hero-in">
-  <span class="tag"><span class="dot"></span>Live in Frankfurt and Lagos edge</span>
+  <span class="tag"><span class="dot"></span>Live now. Eight products, one key.</span>
   <h1>One key for the<br>whole stack.</h1>
   <p class="sub">Storage, SQL, memory, vectors, jobs, AI, compute and network. Eight products behind a single key, one meter, and one invoice in naira.</p>
   <div class="cta">
@@ -132,7 +149,7 @@ pre i{color:var(--tx-3);font-style:normal}
   <div class="term-bar"><span class="f on">terminal</span><span class="f">api</span><span class="right">stew-cloud</span></div>
   <div class="term-body">
 <span class="c"># one key, eight products</span>
-<span class="w">$</span> curl https://stew-cloud-engine.onrender.com/v1/status \
+<span class="w">$</span> curl https://stew-cloud.vercel.app/api/v1/status \
     -H <span class="y">"Authorization: Bearer $STEW_KEY"</span>
 
 { <span class="g">"ok"</span>: true, <span class="g">"services"</span>: [
@@ -142,7 +159,7 @@ pre i{color:var(--tx-3);font-style:normal}
 
 <span class="c"># every product answers on the same base URL</span>
 <span class="w">POST</span> /v1/database/query   <span class="c">SQL, namespaced per account</span>
-<span class="w">POST</span> /v1/storage/files    <span class="c">R2 object storage, no egress bill</span>
+<span class="w">POST</span> /v1/storage/files    <span class="c">object storage, no egress bill</span>
 <span class="w">POST</span> /v1/chat/completions  <span class="c">OpenAI-compatible, model routed</span>
   </div>
 </div>
@@ -175,24 +192,24 @@ pre i{color:var(--tx-3);font-style:normal}
       <button data-tab="js">javascript</button><button data-tab="mcp">claude code</button>
     </div>
     <pre data-panel="curl"><i># store a file, then query your own SQL</i>
-curl -X POST https://stew-cloud-engine.onrender.com/v1/storage/files \
+curl -X POST https://stew-cloud.vercel.app/api/v1/storage/files \
   -H <b>"Authorization: Bearer $STEW_KEY"</b> -F file=@invoice.pdf
 
-curl -X POST https://stew-cloud-engine.onrender.com/v1/database/query \
+curl -X POST https://stew-cloud.vercel.app/api/v1/database/query \
   -H <b>"Authorization: Bearer $STEW_KEY"</b> -H "content-type: application/json" \
   -d '{"sql":"SELECT * FROM invoices WHERE total > ?","args":[10000]}'</pre>
     <pre data-panel="py" hidden><i># pip install requests, nothing else</i>
 import requests
 KEY = "stew_live_..."
 H = {<b>"Authorization": f"Bearer {KEY}"</b>}
-B = "https://stew-cloud-engine.onrender.com"
+B = "https://stew-cloud.vercel.app/api"
 
 requests.post(f"{B}/v1/memory/session/42", headers=H, json={<b>"value"</b>: {"step": 3}, "ttl": 900})
 r = requests.post(f"{B}/v1/chat/completions", headers=H, json={
     <b>"model"</b>: "stew-auto", "messages": [{"role": "user", "content": "Summarise this invoice"}]})
 print(r.json()["choices"][0]["message"]["content"])</pre>
     <pre data-panel="js" hidden><i>// works in Node, Bun, Deno and the browser</i>
-const B = "https://stew-cloud-engine.onrender.com";
+const B = "https://stew-cloud.vercel.app/api";
 const H = { <b>Authorization</b>: `Bearer ${process.env.STEW_KEY}`, "content-type": "application/json" };
 
 const hits = await fetch(`${B}/v1/vector/query`, { method: "POST", headers: H, body: JSON.stringify({
@@ -202,7 +219,7 @@ await fetch(`${B}/v1/jobs`, { method: "POST", headers: H, body: JSON.stringify({
   <b>kind</b>: "webhook", payload: { url: "https://acme.ng/hook", body: { hits } } }) });</pre>
     <pre data-panel="mcp" hidden><i># add the whole platform to Claude Code</i>
 claude mcp add --transport http stew \
-  https://stew-cloud-engine.onrender.com/mcp \
+  https://stew-cloud.vercel.app/api/mcp \
   --header <b>"Authorization: Bearer stew_live_..."</b>
 
 <i># 16 tools appear: storage, sql, memory, vector, jobs, ai, compute, network, vault</i>
@@ -220,21 +237,92 @@ claude mcp add --transport http stew \
     <div class="cell"><div class="k"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg><h3>Isolated by default</h3></div>
       <p>Your tables, bucket prefix, vector collections and keys are namespaced to your account. A query cannot reach another customer's data, by design and by test.</p></div>
     <div class="cell"><div class="k"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v18M5 8l7-5 7 5v8l-7 5-7-5z"/></svg><h3>Storage without egress tax</h3></div>
-      <p>Objects live on Cloudflare R2. Downloads are signed and proxied through your own domain, so a viral month does not become a bill.</p></div>
+      <p>Objects live on durable storage with zero egress fees. Downloads are signed and proxied through your own domain, so a viral month does not become a bill.</p></div>
     <div class="cell"><div class="k"><svg class="ico" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg><h3>Metered in the open</h3></div>
       <p>Every call is counted per product per day, and the console shows the same numbers we bill from. No invoice surprises at month end.</p></div>
     <div class="cell"><div class="k"><svg class="ico" viewBox="0 0 24 24"><path d="M4 4h16v12H4zM8 20h8M12 16v4"/></svg><h3>Agent-native</h3></div>
       <p>The platform ships an MCP server. Claude Code, Cursor or your own agent can provision storage, run SQL and queue jobs without you wiring anything.</p></div>
-    <div class="cell"><div class="k"><svg class="ico" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4"/></svg><h3>GitHub as a database</h3></div>
-      <p>Stew Vault writes documents as real commits to a private repo. History, diffs and restore come free, and nothing is trapped in a proprietary store.</p></div>
+    <div class="cell"><div class="k"><svg class="ico" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4"/></svg><h3>Versioned by default</h3></div>
+      <p>Stew Vault keeps every document as a real, versioned commit in a private repository. History, diffs and restore come free, and nothing is trapped in a proprietary store.</p></div>
     <div class="cell"><div class="k"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/></svg><h3>Sandboxed compute</h3></div>
       <p>Run Python, JavaScript or shell in a subprocess with hard CPU, memory and time walls. Infinite loops get killed, memory bombs get refused.</p></div>
   </div>
 </div></section>
 
+<section id="how"><div class="wrap">
+  <div class="sec-head">
+    <div><div class="eyebrow" style="margin-bottom:10px">03 / How it works</div><h2>From signup to production in four steps.</h2></div>
+    <p>No console maze. One account, one key, and every product behind the same endpoint.</p>
+  </div>
+  <div class="grid g4s">
+    <div class="cell"><div class="num">01</div><h3>Create an account</h3><p>Email and password. No card, no approval queue. You get a workspace and a free plan immediately.</p></div>
+    <div class="cell"><div class="num">02</div><h3>Mint a scoped key</h3><p>Create keys limited to the products you choose. Revoke one in a click without touching the others.</p></div>
+    <div class="cell"><div class="num">03</div><h3>Turn on products</h3><p>Enable only what you use. A disabled product refuses calls, so nothing runs by accident.</p></div>
+    <div class="cell"><div class="num">04</div><h3>Ship and watch</h3><p>Every call is metered per product per day. The console shows the same numbers we bill from.</p></div>
+  </div>
+</div></section>
+
+<section id="infra"><div class="wrap">
+  <div class="sec-head">
+    <div><div class="eyebrow" style="margin-bottom:10px">04 / Infrastructure</div><h2>Honest about where your data lives.</h2></div>
+    <p>We show what is running today and what is only planned. No fake locations, no invented capacity.</p>
+  </div>
+  <div class="grid g2">
+    <div class="cell"><div class="k"><h3>Live today</h3></div>
+      <p>The API runs in the EU with a global edge in front of it. Your database, objects and vectors are stored in the EU and delivered worldwide.</p>
+      <div class="chips" style="margin-top:14px"><span class="chip" id="inf-acc">accounts</span><span class="chip" id="inf-obj">objects</span><span class="chip" id="inf-lat">latency</span></div></div>
+    <div class="cell"><div class="k"><h3>Planned, not built</h3></div>
+      <p>Stew-owned capacity in Lagos, then Johannesburg and Nairobi, so African workloads stop crossing an ocean to reach a database.</p>
+      <div class="chips" style="margin-top:14px"><span class="chip">Lagos</span><span class="chip">Johannesburg</span><span class="chip">Nairobi</span></div></div>
+  </div>
+</div></section>
+
+<section id="security"><div class="wrap">
+  <div class="sec-head">
+    <div><div class="eyebrow" style="margin-bottom:10px">05 / Security</div><h2>Boring, on purpose.</h2></div>
+    <p>The controls you would otherwise have to build yourself, on by default.</p>
+  </div>
+  <div class="grid g3">
+    <div class="cell"><h3>Hashed credentials</h3><p>Passwords and API keys are stored as one-way hashes. A key is shown once, at creation, and never again.</p></div>
+    <div class="cell"><h3>Scoped keys</h3><p>Restrict a key to the products it needs. A leaked storage key cannot run SQL or spend AI tokens.</p></div>
+    <div class="cell"><h3>Per-account isolation</h3><p>Tables, objects, collections and keys are namespaced to your account and enforced on the server.</p></div>
+    <div class="cell"><h3>SSRF-safe fetch</h3><p>The network product blocks private and internal address ranges, so it cannot be turned against our own network.</p></div>
+    <div class="cell"><h3>Hard quotas</h3><p>Plan limits are enforced server-side per day. A runaway loop hits a wall instead of a bill.</p></div>
+    <div class="cell"><h3>Revocation in one click</h3><p>Revoke any key instantly from the console. Revoked keys fail on the very next request.</p></div>
+  </div>
+</div></section>
+
+<section id="roadmap"><div class="wrap">
+  <div class="sec-head">
+    <div><div class="eyebrow" style="margin-bottom:10px">06 / Roadmap</div><h2>Where this is going.</h2></div>
+    <p>Shipped items are live now. Everything else is a plan, labelled as one.</p>
+  </div>
+  <div class="road">
+    <div class="rrow"><span class="rs done">Shipped</span><div><b>Eight products behind one key</b><p>Storage, database, memory, vector, jobs, AI, compute and network.</p></div></div>
+    <div class="rrow"><span class="rs done">Shipped</span><div><b>Console, billing and agent access</b><p>Scoped keys, naira checkout, usage metering and an MCP server for coding agents.</p></div></div>
+    <div class="rrow"><span class="rs next">Next</span><div><b>Resource provisioning</b><p>Create and destroy real resources from the console and API, with lifecycle state you can trust.</p></div></div>
+    <div class="rrow"><span class="rs plan">Planned</span><div><b>Virtual machines and containers</b><p>Real compute with start, stop, restart and connection details. Not before it is real.</p></div></div>
+    <div class="rrow"><span class="rs plan">Planned</span><div><b>African regions</b><p>Lagos first, then Johannesburg and Nairobi.</p></div></div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <div class="sec-head">
+    <div><div class="eyebrow" style="margin-bottom:10px">07 / FAQ</div><h2>Questions we get.</h2></div>
+  </div>
+  <div class="faq">
+    <details><summary>Is the free plan really free?</summary><p>Yes. No card is taken at signup. The free plan has hard daily limits, so it cannot surprise you with a charge.</p></details>
+    <details><summary>Can I pay in naira?</summary><p>Yes. Plans are priced and charged in naira through local checkout. No dollar card is required.</p></details>
+    <details><summary>Where is my data stored?</summary><p>Today in the EU, behind a global edge. African regions are planned and we will say so plainly when they exist.</p></details>
+    <details><summary>Can my coding agent use it?</summary><p>Yes. Stew Cloud exposes an MCP server, so Claude Code, Cursor and similar tools can store files, run SQL and queue jobs directly.</p></details>
+    <details><summary>Do you offer virtual machines or GPUs yet?</summary><p>No, and we will not pretend otherwise. They are on the roadmap and will launch only when they are real.</p></details>
+    <details><summary>Can I export my data?</summary><p>Yes. Objects download directly, SQL returns standard rows, and Vault documents are plain files in a versioned repository.</p></details>
+  </div>
+</div></section>
+
 <section id="pricing"><div class="wrap">
   <div class="sec-head">
-    <div><div class="eyebrow" style="margin-bottom:10px">04 / Pricing</div><h2>Pay in naira. Cancel in one click.</h2></div>
+    <div><div class="eyebrow" style="margin-bottom:10px">08 / Pricing</div><h2>Pay in naira. Cancel in one click.</h2></div>
     <p>Hard monthly allowances on every plan, so a runaway script cannot produce a bill you did not plan for.</p>
   </div>
   <div class="prices" id="price-grid"></div>
@@ -260,9 +348,9 @@ claude mcp add --transport http stew \
     <div><h4>Products</h4>
       <a href="/console#storage">Storage</a><a href="/console#database">Database</a><a href="/console#vector">Vector</a><a href="/console#jobs">Jobs</a></div>
     <div><h4>Developers</h4>
-      <a href="/docs">Documentation</a><a href="/status">Status</a><a href="https://stew-cloud-engine.onrender.com/mcp">MCP endpoint</a><a href="/console">Console</a></div>
+      <a href="/docs">Documentation</a><a href="/status">Status</a><a href="/docs#mcp">MCP endpoint</a><a href="/console">Console</a></div>
     <div><h4>Company</h4>
       <a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="https://erogian.vercel.app">Erogian</a></div>
   </div>
-  <div class="base"><span>© 2026 Stew Cloud</span><span class="mono" style="color:var(--tx-3)">Frankfurt · Lagos edge · naira billing</span></div>
+  <div class="base"><span>© 2026 Stew Cloud</span><span class="mono" style="color:var(--tx-3)">Naira billing · Built in Enugu and Lagos</span></div>
 </div></footer>
