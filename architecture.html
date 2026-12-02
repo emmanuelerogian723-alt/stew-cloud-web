@@ -100,7 +100,7 @@ code{font-family:var(--mono);font-size:12px;background:#0f1620;border:1px solid 
 (async () => {
   const el = document.getElementById("live");
   try {
-    const r = await fetch("/api/v1/providers");
+    const r = await fetch("/api/v1/providers/public");
     const d = await r.json();
     el.innerHTML = (d.providers || []).map((p) => {
       const cls = p.status === "operational" ? "ok" : p.status === "unconfigured" ? "part" : "no";
