@@ -149,7 +149,7 @@
     });
   }
 
-  const TITLES = { overview: "Dashboard", products: "Products", keys: "API keys", usage: "Usage", billing: "Billing", storage: "Storage", database: "Database", memory: "Memory", vector: "Vector", jobs: "Jobs", ai: "AI", compute: "Compute", network: "Network", vault: "Vault", profile: "Profile", settings: "Settings" };
+  const TITLES = { overview: "Dashboard", products: "Products", keys: "API keys", usage: "Usage", billing: "Billing", storage: "Storage", database: "Database", memory: "Memory", vector: "Vector", jobs: "Jobs", ai: "AI", compute: "Compute", network: "Network", providers: "Providers", vault: "Vault", profile: "Profile", settings: "Settings" };
 
   function route(v) {
     if (!TITLES[v]) v = "overview";
@@ -311,6 +311,46 @@
       if (out.authorization_url) { toast("Opening Paystack checkout…"); location.href = out.authorization_url; }
       else toast("Checkout created");
     } catch (err) { toast(err.message, true); b.disabled = false; }
+  });
+
+
+  /* providers */
+  const PILL = { operational: "ok", degraded: "bad", unconfigured: "off" };
+  async function renderProviders() {
+    const d = await api("/v1/providers");
+    const s = d.summary || {};
+    $("#prov-summary").innerHTML = [
+      ["Providers", s.total || 0, "in the federation"],
+      ["Operational", s.operational || 0, "verified now"],
+      ["Degraded", s.degraded || 0, "answered with an error"],
+      ["Unconfigured", s.unconfigured || 0, "no credentials"]
+    ].map(([k, v, sub]) => `<div class="card stat"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${sub}</div></div>`).join("");
+    $("#prov-when").textContent = "checked " + new Date((s.checked_at || 0) * 1000).toLocaleTimeString();
+    $("#prov-list").innerHTML = (d.providers || []).map((p) => `
+      <div class="prov">
+        <div class="prov-top">
+          <div><div class="prov-name">${esc(p.name)}</div><div class="prov-cat">${esc(p.category)} · ${esc(p.region)}</div></div>
+          <span class="pill ${PILL[p.status] || "off"}">${p.status}</span>
+        </div>
+        <div class="prov-note">${esc(p.detail)}</div>
+        <div class="prov-note">${esc(p.note)}</div>
+        <div class="prov-meta"><span>${p.latency_ms == null ? "no reading" : p.latency_ms + " ms"}</span>
+          <span>${(p.powers || []).length ? "powers " + p.powers.join(", ") : "platform"}</span></div>
+        <div class="prov-foot"><span class="dim" style="font-size:11px">${esc((p.env || []).join(" · "))}</span>
+          <button class="btn btn-sm" data-prov="${p.id}">Check</button></div>
+      </div>`).join("");
+  }
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-prov]");
+    if (b) {
+      b.disabled = true; const t0 = b.textContent; b.textContent = "…";
+      try { await api(`/v1/providers/${b.dataset.prov}/check`, { method: "POST" }); await renderProviders(); toast("Checked " + b.dataset.prov); }
+      catch (err) { toast(err.message, true); }
+      finally { b.disabled = false; b.textContent = t0; }
+    }
+    if (e.target.closest("#prov-refresh")) {
+      try { await renderProviders(); toast("All providers checked"); } catch (err) { toast(err.message, true); }
+    }
   });
 
   /* ── storage ─────────────────────────────────────── */
@@ -598,7 +638,7 @@
     overview: renderOverview, products: renderProducts, keys: renderKeys, usage: renderUsage,
     billing: renderBilling, storage: renderStorage, database: renderDatabase, memory: async () => {},
     vector: async () => {}, jobs: renderJobs, ai: async () => paintAi(), compute: async () => {},
-    network: renderInbox, vault: renderVault, profile: renderProfile, settings: async () => {},
+    network: renderInbox, providers: renderProviders, vault: renderVault, profile: renderProfile, settings: async () => {},
   };
 
   $("#btn-new").onclick = () => { location.hash = "keys"; setTimeout(() => $("#new-key").click(), 60); };

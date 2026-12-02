@@ -83,6 +83,8 @@
       <a class="nav-item" data-view="ai"><svg><use href="#i-spark"/></svg> AI <span class="nav-dot" data-dot="ai"></span></a>
       <a class="nav-item" data-view="compute"><svg><use href="#i-code"/></svg> Compute <span class="nav-dot" data-dot="compute"></span></a>
       <a class="nav-item" data-view="network"><svg><use href="#i-net"/></svg> Network <span class="nav-dot" data-dot="network"></span></a>
+      <div class="grp">Infrastructure</div>
+      <a class="nav-item" data-go="providers" href="#providers"><span class="dot"></span>Providers</a>
       <div class="grp">Platform</div>
       <a class="nav-item" data-view="vault"><svg><use href="#i-branch"/></svg> Vault</a>
       <a class="nav-item" data-view="keys"><svg><use href="#i-key"/></svg> API keys</a>
@@ -260,6 +262,15 @@ Object storage has zero egress fees</textarea></div>
       </div>
       <div class="card" style="margin-top:14px"><div class="card-h"><h2>Webhook inbox</h2><div class="right"><button class="btn btn-sm" id="inbox-new">New inbox</button></div></div>
         <div id="inbox-body"></div></div>
+    </section>
+
+    <section class="view" id="v-providers" hidden>
+      <div class="phead"><div><h1>Providers</h1><p>Every backend Stew Cloud runs on, checked live. No invented status.</p></div>
+        <div class="actions"><button class="btn" id="prov-refresh">Check all</button></div></div>
+      <div class="grid g-4" id="prov-summary"></div>
+      <div class="card" style="margin-top:16px"><div class="card-h"><h2>Provider federation</h2><div class="right dim" id="prov-when"></div></div>
+        <div class="card-b"><div class="prov-grid" id="prov-list"></div></div></div>
+      <p class="dim" style="margin-top:12px;font-size:12px">A provider with no credentials reports <b>unconfigured</b>, never healthy. Latency is measured on this request, not cached from a dashboard.</p>
     </section>
 
     <section class="view" id="v-vault" hidden>
