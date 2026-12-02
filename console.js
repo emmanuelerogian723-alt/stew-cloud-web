@@ -561,21 +561,103 @@
 
   /* ── ai ──────────────────────────────────────────── */
   const aiLog = [];
+
+  /* ── AI models ─────────────────────────────────────────── */
+  let AIMODELS = [], AIPLAN = "free", AIFILTER = "all";
+  const TIER_LABEL = { free: "Free", builder: "Builder", startup: "Startup", scale: "Scale" };
+  const ctxLabel = (n) => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + "M" : Math.round(n / 1000) + "K";
+
+  async function renderAi() {
+    const d = await api("/v1/stew-models");
+    AIMODELS = d.data || []; AIPLAN = d.plan || "free";
+    const caps = ["all", ...new Set(AIMODELS.flatMap((m) => m.capabilities))];
+    $("#ai-filters").innerHTML = caps.map((c) => `<button class="chipbtn ${c === AIFILTER ? "on" : ""}" data-aifilter="${c}">${c === "all" ? "All models" : c}</button>`).join("") +
+      `<span class="dim" style="margin-left:auto;font-size:12px;align-self:center">Your plan: <b>${TIER_LABEL[AIPLAN] || AIPLAN}</b></span>`;
+    paintModels();
+    const opts = AIMODELS.map((m) => `<option value="${m.id}" ${m.unlocked && m.available ? "" : "disabled"}>${esc(m.name)}${m.unlocked ? "" : " (" + TIER_LABEL[m.tier] + ")"}</option>`).join("");
+    const prev = $("#ai-model").value, prevC = $("#code-model").value;
+    $("#ai-model").innerHTML = opts; $("#code-model").innerHTML = AIMODELS.map((m) => `<option value="${m.id}">${esc(m.name)}</option>`).join("");
+    const firstOk = AIMODELS.find((m) => m.unlocked && m.available);
+    $("#ai-model").value = prev && !$("#ai-model").selectedOptions[0]?.disabled && AIMODELS.some((m) => m.id === prev) ? prev : (firstOk ? firstOk.id : "");
+    if (prevC) $("#code-model").value = prevC;
+    paintCode();
+    $("#ai-upgrade").hidden = AIPLAN === "scale";
+  }
+
+  function paintModels() {
+    const list = AIMODELS.filter((m) => AIFILTER === "all" || m.capabilities.includes(AIFILTER));
+    $("#model-grid").innerHTML = list.map((m) => {
+      const price = m.price_ngn_per_million_tokens ? "₦" + num(m.price_ngn_per_million_tokens) + " / 1M tokens" : "Included";
+      const pill = !m.unlocked ? `<span class="pill lemon">${TIER_LABEL[m.tier]}+</span>` : !m.available ? `<span class="pill off">Unavailable</span>` : `<span class="pill ok">Ready</span>`;
+      const act = !m.unlocked
+        ? `<button class="btn btn-sm btn-primary" data-go="billing">Upgrade to ${TIER_LABEL[m.tier]}</button>`
+        : !m.available ? `<button class="btn btn-sm" disabled>${esc(m.unavailable_reason || "Unavailable")}</button>`
+        : `<button class="btn btn-sm btn-primary" data-try="${m.id}">Try it</button><button class="btn btn-sm" data-usecode="${m.id}">Code</button>`;
+      return `<div class="mcard ${m.unlocked ? "" : "locked"}">
+        <div class="mtop"><div><div class="mname">${esc(m.name)}</div><div class="mmaker">${esc(m.maker)} · ${esc(m.id)}</div></div>${pill}</div>
+        <div class="mdesc">${esc(m.description)}</div>
+        <div class="mcaps">${m.capabilities.map((c) => `<span class="cap">${esc(c)}</span>`).join("")}</div>
+        <div class="mmeta"><span>${ctxLabel(m.context)} context</span><span>${price}</span></div>
+        <div class="mact">${act}</div></div>`;
+    }).join("") || `<div class="empty"><h3>No models match</h3></div>`;
+  }
+
+  function showAiTab(t) {
+    $$("#ai-tabs .tab").forEach((b) => b.classList.toggle("on", b.dataset.aitab === t));
+    ["catalog", "play", "code", "usage"].forEach((x) => ($("#ai-" + x).hidden = x !== t));
+    if (t === "usage") paintAiUsage().catch((e) => toast(e.message, true));
+    if (t === "code") paintCode();
+  }
+
+  function snippet(model, lang) {
+    const base = location.origin + "/api/v1/stew/chat/completions";
+    if (lang === "python") return `from openai import OpenAI\n\nclient = OpenAI(\n    base_url="${location.origin}/api/v1/stew",\n    api_key="YOUR_STEW_KEY",\n)\n\nres = client.chat.completions.create(\n    model="${model}",\n    messages=[{"role": "user", "content": "Hello"}],\n)\nprint(res.choices[0].message.content)`;
+    if (lang === "js") return `const res = await fetch("${base}", {\n  method: "POST",\n  headers: {\n    "Authorization": "Bearer YOUR_STEW_KEY",\n    "Content-Type": "application/json",\n  },\n  body: JSON.stringify({\n    model: "${model}",\n    messages: [{ role: "user", content: "Hello" }],\n  }),\n});\nconsole.log((await res.json()).choices[0].message.content);`;
+    return `curl ${base} \\\n  -H "Authorization: Bearer YOUR_STEW_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{\n    "model": "${model}",\n    "messages": [{"role": "user", "content": "Hello"}]\n  }'`;
+  }
+  function paintCode() { const m = $("#code-model").value || (AIMODELS[0] && AIMODELS[0].id) || "stew/gpt-oss-20b"; $("#code-out").textContent = snippet(m, $("#code-lang").value); }
+
+  async function paintAiUsage() {
+    const [ov, lim] = [OVERVIEW || await api("/v1/console/overview"), null];
+    const u = ov.usage || {}, l = ov.limits || {};
+    const used = (u.by_service || {}).ai_tokens || (u.by_service || {}).ai || 0;
+    const cap = l.ai_tokens_month || 0;
+    const pct = cap ? Math.min(100, (used / cap) * 100) : 0;
+    $("#ai-usage-stats").innerHTML = [["Plan", TIER_LABEL[AIPLAN] || AIPLAN, "sets which models you can use"], ["Models unlocked", AIMODELS.filter((m) => m.unlocked).length + " of " + AIMODELS.length, "upgrade to unlock more"],
+      ["Ready now", AIMODELS.filter((m) => m.unlocked && m.available).length, "answering right now"], ["Monthly tokens", num(cap), "hard cap on your plan"]]
+      .map(([k, v, d]) => `<div class="card stat"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
+    $("#ai-allow").innerHTML = `<div><b>${num(used)}</b> <span class="dim">of ${num(cap)} tokens used</span></div><div class="allowbar"><i style="width:${pct}%"></i></div><p class="dim fine">Limits are hard caps, so a runaway loop cannot run up a bill.</p>`;
+  }
+
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-aitab]"); if (t) return showAiTab(t.dataset.aitab);
+    const f = e.target.closest("[data-aifilter]"); if (f) { AIFILTER = f.dataset.aifilter; renderAi().catch(() => {}); return; }
+    const tr = e.target.closest("[data-try]"); if (tr) { showAiTab("play"); $("#ai-model").value = tr.dataset.try; $("#ai-in").focus(); return; }
+    const uc = e.target.closest("[data-usecode]"); if (uc) { $("#code-model").value = uc.dataset.usecode; showAiTab("code"); return; }
+    if (e.target.closest("#code-copy")) { navigator.clipboard.writeText($("#code-out").textContent).then(() => toast("Code copied")).catch(() => toast("Copy failed", true)); }
+  });
+  document.addEventListener("change", (e) => { if (e.target.id === "code-model" || e.target.id === "code-lang") paintCode(); });
+
   function paintAi() {
-    $("#ai-log").innerHTML = aiLog.map((m) => `<div style="padding:9px 11px;border-radius:8px;font-size:12.5px;${m.role === "user" ? "background:rgba(255,228,92,.07);border:1px solid rgba(255,228,92,.18)" : "background:var(--panel-2);border:1px solid var(--line)"}">
-      <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);margin-bottom:3px">${m.role}${m.model ? " · " + esc(m.model) : ""}</div>${esc(m.content).replace(/\n/g, "<br>")}</div>`).join("");
+    $("#ai-log").innerHTML = aiLog.map((m) => `<div class="bub ${m.role === "user" ? "u" : "a"}">${esc(m.content)}</div>`).join("");
     $("#ai-log").scrollTop = 1e6;
   }
   $("#ai-send").onclick = async () => {
     const text = $("#ai-in").value.trim(); if (!text) return;
+    const model = $("#ai-model").value; if (!model) return toast("No model is available on your plan right now", true);
     aiLog.push({ role: "user", content: text }); $("#ai-in").value = ""; paintAi();
     const btn = $("#ai-send"); btn.disabled = true; btn.textContent = "…";
+    const t0 = performance.now();
     try {
-      const out = await api("/v1/chat/completions", { method: "POST", body: { model: $("#ai-model").value, messages: aiLog.filter((m) => m.role !== "system").map(({ role, content }) => ({ role, content })), max_tokens: 700 } });
-      aiLog.push({ role: "assistant", content: (out.choices?.[0]?.message?.content || "").trim() || "(empty)", model: out.model });
-    } catch (err) { aiLog.push({ role: "assistant", content: err.message }); }
+      const out = await api("/v1/stew/chat/completions", { method: "POST", body: { model, messages: aiLog.map(({ role, content }) => ({ role, content })), max_tokens: 900 } });
+      const msg = out.choices[0].message;
+      aiLog.push({ role: "assistant", content: (msg.content || msg.reasoning || "").trim() || "(empty reply)" });
+      const tk = (out.usage || {}).total_tokens;
+      $("#ai-meta").textContent = `${((performance.now() - t0) / 1000).toFixed(1)}s${tk ? " · " + num(tk) + " tokens" : ""}`;
+    } catch (err) { aiLog.pop(); toast(err.message, true); }
     paintAi(); btn.disabled = false; btn.textContent = "Send";
   };
+
 
   /* ── compute ─────────────────────────────────────── */
   $("#co-run").onclick = async () => {
@@ -705,7 +787,7 @@
   const RENDER = {
     overview: renderOverview, products: renderProducts, keys: renderKeys, usage: renderUsage,
     billing: renderBilling, storage: renderStorage, database: renderDatabase, memory: async () => {},
-    vector: async () => {}, jobs: renderJobs, ai: async () => paintAi(), compute: async () => {},
+    vector: async () => {}, jobs: renderJobs, ai: renderAi, compute: async () => {},
     network: renderInbox, providers: renderProviders, vault: renderVault, profile: renderProfile, settings: async () => {},
   };
 

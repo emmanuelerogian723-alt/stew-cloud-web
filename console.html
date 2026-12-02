@@ -249,11 +249,39 @@ Object storage has zero egress fees</textarea></div>
     </section>
 
     <section class="view" id="v-ai" hidden>
-      <div class="phead"><div><h1>AI</h1><p>OpenAI-compatible. Several models behind one alias, with fallback.</p></div></div>
-      <div class="card"><div class="card-h"><h2>Playground</h2>
-        <div class="right"><select id="ai-model" class="btn btn-sm"><option value="stew-auto">stew-auto</option><option value="stew-fast">stew-fast</option><option value="stew-smart">stew-smart</option></select></div></div>
-        <div class="card-b"><div id="ai-log" style="display:grid;gap:8px;margin-bottom:10px;max-height:280px;overflow:auto"></div>
-          <div class="row"><textarea class="code" id="ai-in" rows="2" placeholder="Ask anything…" style="flex:3"></textarea><button class="btn btn-primary" id="ai-send" style="flex:0 0 auto">Send</button></div></div></div>
+      <div class="phead"><div><h1>AI Models</h1><p>Open models behind one OpenAI-compatible endpoint and your Stew key. Paid plans unlock the largest ones.</p></div>
+        <div class="actions"><button class="btn btn-primary" data-go="billing" id="ai-upgrade">Upgrade for more models</button></div></div>
+      <div class="tabs" id="ai-tabs">
+        <button class="tab on" data-aitab="catalog">Catalog</button>
+        <button class="tab" data-aitab="play">Playground</button>
+        <button class="tab" data-aitab="code">Code</button>
+        <button class="tab" data-aitab="usage">Usage</button>
+      </div>
+
+      <div id="ai-catalog" class="aipane">
+        <div class="ai-filters" id="ai-filters"></div>
+        <div class="model-grid" id="model-grid"></div>
+      </div>
+
+      <div id="ai-play" class="aipane" hidden>
+        <div class="card"><div class="card-h"><h2>Playground</h2>
+          <div class="right"><select id="ai-model" class="btn btn-sm"></select></div></div>
+          <div class="card-b"><div id="ai-log" class="ailog"></div>
+            <div class="row"><textarea class="code" id="ai-in" rows="2" placeholder="Ask anything…" style="flex:3"></textarea><button class="btn btn-primary" id="ai-send" style="flex:0 0 auto">Send</button></div>
+            <div class="dim fine" id="ai-meta"></div></div></div>
+      </div>
+
+      <div id="ai-code" class="aipane" hidden>
+        <div class="card"><div class="card-h"><h2>Use it from your code</h2>
+          <div class="right"><select id="code-model" class="btn btn-sm"></select><select id="code-lang" class="btn btn-sm"><option value="curl">curl</option><option value="python">Python</option><option value="js">JavaScript</option></select><button class="btn btn-sm" id="code-copy">Copy</button></div></div>
+          <pre class="codebox" id="code-out"></pre>
+          <div class="card-f">Replace <code>YOUR_STEW_KEY</code> with a key from API keys. Same format as the OpenAI SDK.</div></div>
+      </div>
+
+      <div id="ai-usage" class="aipane" hidden>
+        <div class="grid g4" id="ai-usage-stats"></div>
+        <div class="card" style="margin-top:14px"><div class="card-h"><h2>Token allowance this month</h2></div><div class="card-b" id="ai-allow"></div></div>
+      </div>
     </section>
 
     <section class="view" id="v-compute" hidden>
