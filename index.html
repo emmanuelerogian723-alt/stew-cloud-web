@@ -122,6 +122,25 @@ pre i{color:var(--tx-3);font-style:normal}
 @media(max-width:900px){.g4s{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.g4s{grid-template-columns:1fr}.rrow{grid-template-columns:1fr;gap:8px}}
 </style>
+
+<style id="inside-css">
+#inside .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 8px}
+#inside .shot{margin:0;border:1px solid var(--line,#e8e5da);border-radius:16px;overflow:hidden;background:#fff;
+  box-shadow:0 1px 2px rgba(16,16,12,.05),0 18px 40px -28px rgba(16,16,12,.35);transition:transform .35s ease, box-shadow .35s ease}
+#inside .shot:hover{transform:translateY(-4px);box-shadow:0 1px 2px rgba(16,16,12,.06),0 26px 50px -26px rgba(16,16,12,.4)}
+#inside .shot img{display:block;width:100%;height:auto;cursor:zoom-in}
+#inside .shot figcaption{padding:10px 14px;font-size:13px;color:#5c5b53;border-top:1px solid var(--line,#eeeade)}
+#inside .shot figcaption b{color:#12120f;font-weight:600}
+#inside .shot.big{grid-column:span 2}
+@media(max-width:900px){#inside .shots{grid-template-columns:1fr}#inside .shot.big{grid-column:auto}}
+#lb{position:fixed;inset:0;background:rgba(10,10,8,.82);display:none;align-items:center;justify-content:center;z-index:99;padding:24px}
+#lb.on{display:flex}#lb img{max-width:96vw;max-height:92vh;border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.steps3 .st{border:1px solid var(--line,#e8e5da);border-radius:14px;padding:16px;background:#fff}
+.steps3 .st b{display:block;font-size:15px;margin-bottom:4px}
+.steps3 .st span{font-size:13.5px;color:#5c5b53;line-height:1.5}
+@media(max-width:820px){.steps3{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <nav class="top"><div class="wrap">
@@ -131,6 +150,7 @@ pre i{color:var(--tx-3);font-style:normal}
     <a href="/docs">Docs</a><a href="/status">Status</a>
   </div>
   <div class="nav-right">
+    <a class="nav-link" href="/privacy">Privacy</a>
     <a class="btn btn-sm" href="/console">Sign in</a>
     <a class="btn btn-sm btn-primary" href="/console#signup">Start free</a>
   </div>
@@ -276,6 +296,35 @@ claude mcp add --transport http stew \
       <div class="chips" style="margin-top:14px"><span class="chip">Lagos</span><span class="chip">Johannesburg</span><span class="chip">Nairobi</span></div></div>
   </div>
 </div></section>
+
+
+<section id="inside"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">Inside the console</span>
+    <h2>Real screens from the live console</h2>
+    <p>Every image below is the product itself, captured this week. Click one to see it full size.</p></div>
+  <div class="shots">
+    <figure class="shot big"><img src="/assets/console/overview.jpg" loading="lazy" alt="Stew Cloud dashboard with usage, limits and activity"><figcaption><b>Dashboard</b> usage, plan limits, live activity</figcaption></figure>
+    <figure class="shot"><img src="/assets/console/ai.jpg" loading="lazy" alt="Stew AI model catalogue"><figcaption><b>AI</b> nine hosted models, plan gating</figcaption></figure>
+    <figure class="shot"><img src="/assets/console/storage.jpg" loading="lazy" alt="Stew Storage files"><figcaption><b>Storage</b> uploads and share links</figcaption></figure>
+    <figure class="shot"><img src="/assets/console/database.jpg" loading="lazy" alt="Stew Database SQL console"><figcaption><b>Database</b> SQL console and tables</figcaption></figure>
+    <figure class="shot"><img src="/assets/console/memory.jpg" loading="lazy" alt="Stew Memory"><figcaption><b>Memory</b> keys, TTL and super memory</figcaption></figure>
+    <figure class="shot"><img src="/assets/console/vector.jpg" loading="lazy" alt="Stew Vector"><figcaption><b>Vector</b> semantic search</figcaption></figure>
+    <figure class="shot"><img src="/assets/console/compute.jpg" loading="lazy" alt="Stew Compute"><figcaption><b>Compute</b> sandboxes you can run now</figcaption></figure>
+  </div>
+  <div class="steps3">
+    <div class="st"><b>1. Create an account</b><span>Email and password. No card, no waiting for approval.</span></div>
+    <div class="st"><b>2. Copy your key</b><span>It is minted the moment you sign up, with scopes and an expiry you choose.</span></div>
+    <div class="st"><b>3. Call any product</b><span>One key for storage, database, memory, vector, AI, jobs, compute and network.</span></div>
+  </div>
+  <p style="margin-top:18px"><a class="btn btn-primary" href="/console#signup">Open the console and start free</a></p>
+</div></section>
+<div id="lb"><img alt="Console screenshot"></div>
+<script>
+document.querySelectorAll("#inside .shot img").forEach(function(im){
+  im.addEventListener("click", function(){ var lb=document.getElementById("lb"); lb.querySelector("img").src=im.src; lb.classList.add("on"); });
+});
+document.getElementById("lb").addEventListener("click", function(){ this.classList.remove("on"); });
+</script>
 
 <section id="security"><div class="wrap">
   <div class="sec-head">
