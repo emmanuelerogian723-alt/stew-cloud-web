@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Architecture — Stew Cloud</title>
+<meta name="description" content="How Stew Cloud is built: control plane, provider federation, and an honest account of what is live, partial and not yet built.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05070a;--panel:#0b1017;--line:#1b232d;--tx:#eef3f8;--mu:#93a3b5;--mint:#2be38b;--lemon:#ffe45c;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:56px;border-bottom:1px solid var(--line);background:rgba(5,7,10,.85);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;letter-spacing:-.02em}
+.mk{width:16px;height:16px;background:var(--mint);border-radius:4px}
+.nav a.lnk{color:var(--mu);font-size:13px;margin-left:18px}.nav a.lnk:hover{color:var(--tx)}
+.wrap{max-width:940px;margin:0 auto;padding:56px 24px 90px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.1;letter-spacing:-.03em;margin:0 0 12px}
+.sub{color:var(--mu);font-size:16px;max-width:640px;margin:0 0 34px}
+h2{font-size:13px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--mu);margin:42px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+p{margin:0 0 12px}
+.grid{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.g3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.cell{background:var(--panel);padding:16px 17px}
+.cell h3{margin:0 0 5px;font-size:14px}
+.cell p{margin:0;color:var(--mu);font-size:12.5px;line-height:1.55}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:20px;border:1px solid var(--line);color:var(--mu);margin-bottom:8px}
+.tag.ok{color:var(--mint);border-color:rgba(43,227,139,.35);background:rgba(43,227,139,.08)}
+.tag.part{color:var(--lemon);border-color:rgba(255,228,92,.35);background:rgba(255,228,92,.08)}
+.tag.no{color:#ff7d9c;border-color:rgba(255,125,156,.3);background:rgba(255,125,156,.07)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+code{font-family:var(--mono);font-size:12px;background:#0f1620;border:1px solid var(--line);padding:1px 5px;border-radius:4px}
+.flow{display:grid;gap:10px;margin:10px 0 0}
+.layer{border:1px solid var(--line);border-radius:9px;padding:13px 15px;background:var(--panel)}
+.layer b{font-size:13px}
+.layer span{display:block;color:var(--mu);font-size:12.5px;margin-top:3px}
+.arrow{text-align:center;color:var(--line);font-size:12px;font-family:var(--mono)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mint);margin-right:6px}
+.dot.w{background:var(--lemon)}.dot.r{background:#ff7d9c}.dot.g{background:#3a4552}
+.foot{border-top:1px solid var(--line);padding:22px 24px;color:var(--mu);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="/"><span class="mk"></span>Stew Cloud</a>
+<div><a class="lnk" href="/">Home</a><a class="lnk" href="/console">Console</a><a class="lnk" href="/docs">Docs</a><a class="lnk" href="/status">Status</a></div></nav>
+<div class="wrap">
+<h1>Architecture</h1>
+<p class="sub">What Stew Cloud actually runs on, what is verified, and what is still unbuilt. Written to be read by someone who will check.</p>
+
+<h2>Control plane</h2>
+<div class="flow">
+  <div class="layer"><b>Clients</b><span>Console, REST API, MCP server for Claude Code and Cursor, SDKs</span></div>
+  <div class="arrow">&#8595;</div>
+  <div class="layer"><b>Stew Core</b><span>Accounts, keys, scopes, quotas, metering, product enablement, events. One key, one bill.</span></div>
+  <div class="arrow">&#8595;</div>
+  <div class="layer"><b>Provider registry</b><span>Adapters for database, object storage, code, inference, billing, email, hosting and edge. Each one health checked live.</span></div>
+  <div class="arrow">&#8595;</div>
+  <div class="layer"><b>Provider federation</b><span>Turso, Cloudflare R2, GitHub, Groq, Paystack, Resend, Render, Vercel. Replaceable without rewriting the platform.</span></div>
+</div>
+
+<h2>Provider federation, checked live</h2>
+<div class="grid" id="live"><div class="cell"><p>Reading provider status from the engine&#8230;</p></div></div>
+
+<h2>Audit: what is real today</h2>
+<div class="grid g3">
+  <div class="cell"><span class="tag ok">live</span><h3>API and auth</h3><p>Email and password accounts, session tokens, scoped API keys, per-day quota enforcement, usage metering per product.</p></div>
+  <div class="cell"><span class="tag ok">live</span><h3>Storage</h3><p>Uploads to Cloudflare R2, signed links, public share links proxied through our domain, delete, per-account namespacing.</p></div>
+  <div class="cell"><span class="tag ok">live</span><h3>Database</h3><p>Real SQL over libSQL on Turso, namespaced per account, with a query API and table browser.</p></div>
+  <div class="cell"><span class="tag ok">live</span><h3>AI</h3><p>OpenAI-compatible chat completions and embeddings routed through Groq, with token accounting against plan limits.</p></div>
+  <div class="cell"><span class="tag ok">live</span><h3>Jobs</h3><p>Queued background jobs with retries and status, surviving process restarts.</p></div>
+  <div class="cell"><span class="tag ok">live</span><h3>Vault</h3><p>Documents written as real commits to a private GitHub repo. History, diffs and restore come from git.</p></div>
+  <div class="cell"><span class="tag ok">live</span><h3>Billing</h3><p>Paystack checkout in naira with plan activation. Webhook endpoint ready.</p></div>
+  <div class="cell"><span class="tag part">partial</span><h3>Compute</h3><p>Sandboxed code execution in-process with timeouts. Not yet a real VM or container with its own kernel, disk and network identity.</p></div>
+  <div class="cell"><span class="tag part">partial</span><h3>Vector</h3><p>Upsert and similarity search over stored vectors. Not yet a dedicated vector engine at scale.</p></div>
+  <div class="cell"><span class="tag part">partial</span><h3>Network</h3><p>SSRF-safe fetch, DNS lookup and webhook inboxes. Not yet VPCs, private links or load balancers.</p></div>
+  <div class="cell"><span class="tag no">not built</span><h3>Virtual machines</h3><p>No VM provisioning yet. Needs a real compute provider integration and a credentials decision, not a mock.</p></div>
+  <div class="cell"><span class="tag no">not built</span><h3>GPU</h3><p>No GPU provisioning. Kaggle is used only for internal research, never resold as customer compute.</p></div>
+</div>
+
+<h2>Roadmap</h2>
+<table>
+<tr><th>Phase</th><th>Scope</th><th>State</th></tr>
+<tr><td><b>1</b></td><td>Unified control plane, provider registry, metering, console, billing</td><td><span class="dot"></span>done</td></tr>
+<tr><td><b>2</b></td><td>Resource orchestration: create and destroy real resources through provider adapters (buckets, databases, deploy targets) with lifecycle state in Postgres or libSQL</td><td><span class="dot w"></span>next</td></tr>
+<tr><td><b>3</b></td><td>Compute: container and VM provisioning on an eligible provider, with real start, stop, restart, SSH details and billing</td><td><span class="dot g"></span>planned</td></tr>
+<tr><td><b>4</b></td><td>Networking: private networks, custom domains, TLS, edge routing</td><td><span class="dot g"></span>planned</td></tr>
+<tr><td><b>5</b></td><td>Stew-owned capacity in Lagos and Johannesburg, then federation across regions</td><td><span class="dot g"></span>planned</td></tr>
+</table>
+
+<h2>Principles we hold ourselves to</h2>
+<p>No fabricated resource status. A provider without credentials reports <code>unconfigured</code>, never healthy. A sleeping service is not reported as running. Nothing is sold as managed unless provisioning, lifecycle, backup and recovery are actually ours to run. Free tiers are used only for workloads their terms permit, never resold to customers.</p>
+
+</div>
+<footer class="foot">Stew Cloud. Engine on Render, edge on Vercel, data on Turso, objects on R2.</footer>
+<script>
+(async () => {
+  const el = document.getElementById("live");
+  try {
+    const r = await fetch("/api/v1/providers");
+    const d = await r.json();
+    el.innerHTML = (d.providers || []).map((p) => {
+      const cls = p.status === "operational" ? "ok" : p.status === "unconfigured" ? "part" : "no";
+      const lat = p.latency_ms == null ? "no reading" : p.latency_ms + " ms";
+      return `<div class="cell"><span class="tag ${cls}">${p.status}</span><h3>${p.name}</h3>
+        <p>${p.category} &middot; ${p.region}<br>${p.detail}<br><span style="font-family:var(--mono);font-size:11px">${lat}</span></p></div>`;
+    }).join("");
+  } catch (e) { el.innerHTML = `<div class="cell"><p>Provider status is unavailable right now. The engine may be waking up.</p></div>`; }
+})();
+</script>
+</body>
+</html>
