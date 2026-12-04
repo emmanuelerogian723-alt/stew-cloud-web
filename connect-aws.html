@@ -26,9 +26,17 @@ small{color:var(--mut)}
   <p class="lead">Stew Cloud provisions real nodes in your own AWS account, in eu-north-1. Nothing is created until you press launch, and you can revoke it by deleting the stack.</p>
 
   <div class="step">
-    <h2><span class="n">1</span> Create the provisioner role</h2>
-    <p>This opens CloudFormation in your AWS console with our template preloaded. It creates one IAM user limited to EC2 actions and shows two values at the end.</p>
-    <a class="btn" id="launch" target="_blank" rel="noopener">Launch stack in eu-north-1</a>
+    <h2><span class="n">1</span> Create an IAM user in eu-north-1</h2>
+    <p style="margin:0 0 10px;color:#555;font-size:13.5px">The CloudFormation shortcut is rejected on mobile because AWS only accepts S3 template URLs. This manual path is four taps and gives exactly the same access.</p>
+    <ol style="margin:0 0 12px;padding-left:20px;font-size:13.5px;line-height:1.9">
+      <li>Open IAM, Users, then Create user. Name it <b>stew-cloud-provisioner</b>. No console access.</li>
+      <li>Attach policies directly and tick <b>AmazonEC2FullAccess</b>.</li>
+      <li>Create the user, open it, Security credentials, then Create access key.</li>
+      <li>Choose "Application running outside AWS", then copy both values.</li>
+    </ol>
+    <a class="btn" href="https://eu-north-1.console.aws.amazon.com/iam/home?region=eu-north-1#/users/create" target="_blank" rel="noopener">Open IAM in eu-north-1</a>
+    <a class="btn" href="/aws-connect.json" download style="margin-left:8px">Download the template</a>
+    <p style="margin:10px 0 0;color:#777;font-size:12.5px">Prefer CloudFormation? Download the template, then in CloudFormation choose Upload a template file.</p>
   </div>
 
   <div class="step">
