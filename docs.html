@@ -95,7 +95,7 @@ footer{background:#fcfaf2!important;color:var(--muted)!important}
 
   <h2>Compute</h2>
   <pre><span class="method post">POST</span>/v1/compute/run   {"language":"python|javascript|bash","code":"print(1)","stdin":"","timeout":8}</pre>
-  <p style="margin-top:8px">Limits are enforced by the kernel: 5s CPU, 256 MB memory, 2 MB output, no network.</p>
+  <p style="margin-top:8px">Limits are enforced by the kernel: 5s CPU, 256 MB memory, 2 MB output. Sandbox egress is open by default; pass <code>network: false</code> and the node blocks it where the kernel allows (some nodes cannot, and then the call returns 400 instead of pretending).</p>
 
   <h2>Network</h2>
   <pre><span class="method post">POST</span>/v1/network/fetch    {"url":"https://example.com","method":"GET"}
@@ -132,6 +132,10 @@ footer{background:#fcfaf2!important;color:var(--muted)!important}
     </tbody>
   </table>
   <p style="margin-top:14px"><a class="btn p" href="/console?mode=signup">Create a free account</a></p>
+<h2>Embeddings</h2>
+  <p>POST /v1/embeddings returns 384-dimension vectors from all-MiniLM-L6-v2 running on our own CPU, so meaning is matched, not keywords. Check the live model and dimension at GET /v1/embeddings/info.</p>
+  <h2>Rate limits and audit</h2>
+  <p>Every response carries X-RateLimit-Limit, X-RateLimit-Remaining and X-RateLimit-Reset. Keys can be listed at GET /v1/console/keys and the audit trail at GET /v1/console/audit. The OpenAPI schema is at /api/openapi.json.</p>
 </main>
 <footer><div class="wrap"><span>© 2026 Stew Cloud, a MUTYINT product.</span><span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/status">Status</a></span></div></footer>
 </body>
