@@ -9,7 +9,7 @@
     if (!r.ok) throw new Error(j.detail || ("HTTP " + r.status));
     return j;
   }
-  const css = `<style>
+  let css = `<style>
   .gd-hero{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:20px;background:linear-gradient(120deg,#fffdf3,#fff)}
   .gd-ring{width:180px;height:180px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 34px/1 ui-sans-serif;letter-spacing:-.03em}
   .gd-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
