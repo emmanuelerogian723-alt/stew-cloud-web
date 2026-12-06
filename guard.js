@@ -1,91 +1,226 @@
-/* Stew Guard CAPTCHA: a 3D gate that reads the human, not just the answer.
-   <div class="stew-guard" data-site-key="stg_..."></div>
-   <script src="https://stew-cloud.vercel.app/guard.js" defer></script> */
+/* Stew Guard widget, v2.
+ *
+ * Works on any domain: the API base is absolute and configurable, and the
+ * server decides whether an origin is allowed for the site key.
+ *
+ *   <script src="https://stew-cloud.vercel.app/guard.js" data-sitekey="stg_..."></script>
+ *   <div class="stew-guard" data-stew-guard></div>
+ *
+ * On success it fills <input name="stew_pass"> inside the nearest form and
+ * fires a `stewguard:pass` event carrying { pass_token, expires }.
+ * A backend verifies that token once at POST /v1/guard/captcha/consume.
+ */
 (function () {
-  const API = "/api/v1/guard";
-  const css = `
-  .sg-wrap{perspective:900px;display:inline-block;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-  .sg-card{position:relative;width:340px;padding:18px 18px 14px;border-radius:20px;background:linear-gradient(160deg,#fffdf5 0%,#fff 46%,#fff8e1 100%);
-    border:1px solid rgba(20,18,10,.10);box-shadow:0 22px 44px -22px rgba(24,20,8,.45),0 2px 6px rgba(24,20,8,.06),inset 0 1px 0 #fff;
-    transform:rotateX(6deg) rotateY(-7deg) translateZ(0);transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s;will-change:transform}
-  .sg-wrap:hover .sg-card{transform:rotateX(0) rotateY(0)}
-  .sg-top{display:flex;align-items:center;gap:12px}
-  .sg-cube{width:46px;height:46px;border-radius:12px;flex:0 0 auto;position:relative;
-    background:conic-gradient(from 210deg,#ffe680,#ffd11a,#f5b800,#ffe680);
-    box-shadow:0 10px 18px -8px rgba(214,158,0,.85),inset 0 2px 4px rgba(255,255,255,.9),inset 0 -6px 12px rgba(160,110,0,.35);
-    display:grid;place-items:center;transform:rotate(-8deg)}
-  .sg-cube span{font-weight:800;font-size:22px;color:#2a2205;text-shadow:0 1px 0 rgba(255,255,255,.6);transform:rotate(8deg)}
-  .sg-title{font-size:14.5px;font-weight:700;color:#171512;letter-spacing:-.01em}
-  .sg-sub{font-size:11.5px;color:#7a7568;margin-top:2px}
-  .sg-body{margin-top:14px;display:none}
-  .sg-row{display:flex;gap:8px;align-items:center}
-  .sg-q{font-variant-numeric:tabular-nums;font-size:13px;color:#3a3529;background:#fffdf2;border:1px solid #eee3bd;border-radius:10px;padding:9px 11px;white-space:nowrap}
-  .sg-in{flex:1;min-width:0;border:1px solid #e3ddc9;background:#fff;border-radius:10px;padding:9px 11px;font-size:13px;color:#171512;outline:none}
-  .sg-in:focus{border-color:#e0b800;box-shadow:0 0 0 3px rgba(255,209,26,.28)}
-  .sg-go{margin-top:10px;width:100%;border:0;border-radius:12px;padding:11px;font-size:13.5px;font-weight:700;color:#fff;cursor:pointer;
-    background:linear-gradient(180deg,#26231c,#141210);box-shadow:0 8px 18px -10px rgba(0,0,0,.8)}
-  .sg-go:active{transform:translateY(1px)}
-  .sg-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:#9c9686}
-  .sg-bar{height:3px;border-radius:3px;background:#efe9d6;overflow:hidden;margin-top:12px}
-  .sg-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd11a,#f5b800);transition:width .35s}
-  .sg-ok .sg-cube{background:conic-gradient(from 210deg,#d8f5d0,#6ed17a,#2f9e4f,#d8f5d0)}
-  .sg-ok .sg-title{color:#1f7a3f}
-  .sg-msg{margin-top:8px;font-size:11.5px;color:#a33}
-  `;
-  function el(t, c, h) { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }
-  async function post(path, body) {
-    const r = await fetch(API + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.detail || "request failed");
-    return j;
+  "use strict";
+  var SELF = document.currentScript;
+  var API = (SELF && SELF.getAttribute("data-api")) || "https://stew-cloud.vercel.app/api";
+  var SITE = (SELF && SELF.getAttribute("data-sitekey")) || "";
+  if (SELF && SELF.src && !SELF.getAttribute("data-api")) {
+    try { API = new URL(SELF.src).origin + "/api"; } catch (e) {}
   }
+
+  // sha256, only what proof of work needs
+  var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+  function sha256(msg) {
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var bytes = [], i, c;
+    for (i = 0; i < msg.length; i++) {
+      c = msg.charCodeAt(i);
+      if (c < 128) bytes.push(c);
+      else if (c < 2048) { bytes.push(192 | (c >> 6), 128 | (c & 63)); }
+      else { bytes.push(224 | (c >> 12), 128 | ((c >> 6) & 63), 128 | (c & 63)); }
+    }
+    var bits = bytes.length * 8;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    for (i = 7; i >= 0; i--) bytes.push((bits >>> (i * 8)) & 255);
+    var w = new Array(64);
+    for (var off = 0; off < bytes.length; off += 64) {
+      for (i = 0; i < 16; i++) {
+        w[i] = (bytes[off + i * 4] << 24) | (bytes[off + i * 4 + 1] << 16) |
+               (bytes[off + i * 4 + 2] << 8) | bytes[off + i * 4 + 3];
+      }
+      for (i = 16; i < 64; i++) {
+        var s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        var s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      var a = H[0], b = H[1], cc = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (i = 0; i < 64; i++) {
+        var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        var ch = (e & f) ^ (~e & g);
+        var t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+        var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        var mj = (a & b) ^ (a & cc) ^ (b & cc);
+        var t2 = (S0 + mj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = cc; cc = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + cc) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    var out = "";
+    for (i = 0; i < 8; i++) out += ("00000000" + (H[i] >>> 0).toString(16)).slice(-8);
+    return out;
+  }
+  function solve(seed, difficulty) {
+    var target = new Array(difficulty + 1).join("0"), n = 0;
+    for (;;) {
+      if (sha256(seed + ":" + n).indexOf(target) === 0) return String(n);
+      n++;
+    }
+  }
+
+  // behaviour capture: what a script finds hardest to fake
+  function collector() {
+    var started = Date.now(), points = [], keys = 0, visible = !document.hidden;
+    function pt(x, y) {
+      points.push([Math.round(x), Math.round(y), Date.now() - started]);
+      if (points.length > 400) points.shift();
+    }
+    document.addEventListener("pointermove", function (e) { pt(e.clientX, e.clientY); }, { passive: true });
+    document.addEventListener("touchmove", function (e) {
+      var t = e.touches && e.touches[0];
+      if (t) pt(t.clientX, t.clientY);
+    }, { passive: true });
+    document.addEventListener("keydown", function () { keys++; }, { passive: true });
+    document.addEventListener("visibilitychange", function () { if (document.hidden) visible = false; });
+    return function snapshot() {
+      return {
+        points: points.slice(-120),
+        keys: keys,
+        visible: visible,
+        duration_ms: Date.now() - started,
+        time_on_page_ms: Math.round(performance.now()),
+        webdriver: !!navigator.webdriver,
+        ua: navigator.userAgent,
+        lang: (navigator.languages || []).join(","),
+        platform: navigator.platform || "",
+        touch: ("ontouchstart" in window) ? 1 : 0,
+        screen: screen.width + "x" + screen.height,
+        tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || "")
+      };
+    };
+  }
+
+  function ask(host, question) {
+    return new Promise(function (resolve) {
+      var row = document.createElement("div");
+      row.className = "sg-ask";
+      row.innerHTML = '<input type="text" inputmode="numeric" autocomplete="off" placeholder="answer">' +
+                      '<button type="button">OK</button>';
+      host.appendChild(row);
+      var inp = row.querySelector("input");
+      inp.setAttribute("aria-label", "Answer " + question);
+      inp.focus();
+      function done() { var v = inp.value.trim(); if (v) resolve(v); }
+      row.querySelector("button").addEventListener("click", done);
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") done(); });
+    });
+  }
+
+
+  function styles() {
+    if (document.getElementById("stew-guard-css")) return;
+    var st = document.createElement("style");
+    st.id = "stew-guard-css";
+    st.textContent =
+      ".stew-guard-box{border:1px solid #d9d9d9;border-radius:8px;padding:12px 14px;background:#fff;" +
+      "font:14px/1.4 Inter,system-ui,sans-serif;color:#0a0a0a;max-width:320px}" +
+      ".stew-guard-box .sg-btn{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;" +
+      "padding:0;cursor:pointer;font:inherit;text-align:left}" +
+      ".stew-guard-box .sg-mark{width:18px;height:18px;border:1.5px solid #8f8f8f;border-radius:4px;flex:0 0 auto}" +
+      ".stew-guard-box.sg-ok .sg-mark{background:#0a0a0a;border-color:#0a0a0a}" +
+      ".stew-guard-box .sg-note{margin-top:8px;font-size:11px;color:#6b6b6b}" +
+      ".stew-guard-box .sg-ask{display:flex;gap:6px;margin-top:10px}" +
+      ".stew-guard-box .sg-ask input{flex:1;min-width:0;border:1px solid #d9d9d9;border-radius:6px;padding:6px 8px;font:inherit}" +
+      ".stew-guard-box .sg-ask button{border:1px solid #0a0a0a;background:#0a0a0a;color:#fff;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}" +
+      ".stew-guard-box.sg-fail{border-color:#c0392b}" +
+      "@media (prefers-color-scheme:dark){.stew-guard-box{background:#0a0a0a;color:#fafafa;border-color:#2a2a2a}" +
+      ".stew-guard-box .sg-mark{border-color:#7a7a7a}.stew-guard-box.sg-ok .sg-mark{background:#fafafa;border-color:#fafafa}" +
+      ".stew-guard-box .sg-ask input{background:#111;border-color:#2a2a2a;color:#fafafa}" +
+      ".stew-guard-box .sg-ask button{background:#fafafa;color:#0a0a0a;border-color:#fafafa}}";
+    document.head.appendChild(st);
+  }
+
   function mount(host) {
-    const key = host.dataset.siteKey || ""; if (!key) return;
-    if (!document.getElementById("sg-css")) { const s = el("style"); s.id = "sg-css"; s.textContent = css; document.head.appendChild(s); }
-    host.innerHTML = "";
-    const wrap = el("div", "sg-wrap"); const card = el("div", "sg-card");
-    card.innerHTML = `<div class="sg-top"><div class="sg-cube"><span>S</span></div>
-      <div><div class="sg-title">Stew Guard</div><div class="sg-sub">One quick check, then you are in</div></div></div>
-      <div class="sg-body"><div class="sg-row"><div class="sg-q">…</div><input class="sg-in" placeholder="answer" inputmode="numeric"></div>
-      <button class="sg-go">Verify</button><div class="sg-msg"></div></div>
-      <div class="sg-bar"><i></i></div>
-      <div class="sg-foot"><span>Protected by Stew Guard</span><span>v1</span></div>`;
-    wrap.appendChild(card); host.appendChild(wrap);
-    const bar = card.querySelector(".sg-bar i"), body = card.querySelector(".sg-body"), q = card.querySelector(".sg-q"),
-      inp = card.querySelector(".sg-in"), msg = card.querySelector(".sg-msg"), go = card.querySelector(".sg-go");
-    const pts = []; let t0 = 0, token = null;
-    const track = (e) => { if (!t0) t0 = performance.now(); const r = card.getBoundingClientRect();
-      pts.push([Math.round(e.clientX - r.left), Math.round(e.clientY - r.top)]); if (pts.length > 80) pts.shift(); };
-    card.addEventListener("pointermove", track, { passive: true });
-    card.addEventListener("pointerdown", track, { passive: true });
-    card.addEventListener("click", async (e) => {
-      if (e.target.closest(".sg-go") || inp.value) return;
-      if (token) return;
-      bar.style.width = "45%";
-      try {
-        const c = await post("/captcha/issue", { site_key: key });
-        token = c.token; q.textContent = c.question; body.style.display = "block"; inp.focus(); bar.style.width = "70%";
-      } catch (err) { msg.textContent = err.message; bar.style.width = "0"; }
-    });
-    go.addEventListener("click", async () => {
-      msg.textContent = "";
-      if (!token) { card.click(); return; }
-      go.disabled = true; go.textContent = "Checking…"; bar.style.width = "88%";
-      try {
-        const out = await post("/captcha/verify", { site_key: key, token, answer: inp.value.trim(),
-          signals: { ua: navigator.userAgent, headers: { "accept-language": navigator.language || "", "sec-fetch-mode": "cors" },
-            points: pts, duration_ms: Math.round(performance.now() - (t0 || performance.now())) } });
-        if (!out.ok) { msg.textContent = out.reason || "try again"; go.disabled = false; go.textContent = "Verify"; bar.style.width = "60%"; token = null; return; }
-        bar.style.width = "100%"; card.classList.add("sg-ok"); card.querySelector(".sg-title").textContent = "Verified";
-        card.querySelector(".sg-sub").textContent = out.verdict === "suspicious" ? "Passed with a note" : "Human confirmed";
-        body.style.display = "none";
-        const f = el("input"); f.type = "hidden"; f.name = "stew-guard-token"; f.value = out.pass_token; host.appendChild(f);
-        host.dataset.token = out.pass_token;
-        host.dispatchEvent(new CustomEvent("stewguard:passed", { bubbles: true, detail: out }));
-      } catch (err) { msg.textContent = err.message; go.disabled = false; go.textContent = "Verify"; bar.style.width = "60%"; }
+    if (host.dataset.stewMounted) return;
+    host.dataset.stewMounted = "1";
+    styles();
+    var key = host.getAttribute("data-sitekey") || host.getAttribute("data-site-key") || SITE;
+    var snap = collector();
+    host.className = (host.className + " stew-guard-box").trim();
+    host.innerHTML = '<button type="button" class="sg-btn">' +
+      '<span class="sg-mark"></span><span class="sg-label">I am human</span></button>' +
+      '<div class="sg-note">Protected by Stew Guard</div>';
+    var btn = host.querySelector(".sg-btn"), label = host.querySelector(".sg-label");
+    var input = document.createElement("input");
+    input.type = "hidden";
+    input.name = "stew_pass";
+    host.appendChild(input);
+
+    btn.addEventListener("click", function () {
+      if (!key) { label.textContent = "Missing data-sitekey"; return; }
+      btn.disabled = true;
+      label.textContent = "Checking your browser...";
+      fetch(API + "/v1/guard/captcha/issue", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ site_key: key, origin: location.origin })
+      }).then(function (r) {
+        return r.json().then(function (body) {
+          if (!r.ok) throw new Error(body.detail || "Could not start the check");
+          return body;
+        });
+      }).then(function (ch) {
+        label.textContent = ch.question + " = ?";
+        return ask(host, ch.question).then(function (answer) {
+          label.textContent = "Verifying...";
+          var nonce = solve(ch.pow.seed, ch.pow.difficulty);
+          return fetch(API + "/v1/guard/captcha/verify", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              site_key: key, challenge_id: ch.challenge_id,
+              answer: String(answer), pow_nonce: nonce, signals: snap()
+            })
+          }).then(function (v) {
+            return v.json().then(function (out) {
+              if (!v.ok) throw new Error(out.detail || "Verification failed");
+              if (!out.ok) throw new Error(out.reason || "Not verified");
+              input.value = out.pass_token;
+              host.classList.add("sg-ok");
+              label.textContent = "Verified";
+              host.dispatchEvent(new CustomEvent("stewguard:pass", {
+                bubbles: true, detail: { pass_token: out.pass_token, expires: out.expires }
+              }));
+            });
+          });
+        });
+      }).catch(function (err) {
+        btn.disabled = false;
+        label.textContent = "Try again";
+        host.classList.add("sg-fail");
+        host.dispatchEvent(new CustomEvent("stewguard:fail", {
+          bubbles: true, detail: { error: String(err.message || err) }
+        }));
+      });
     });
   }
-  function boot() { document.querySelectorAll(".stew-guard").forEach((h) => { if (!h.dataset.done) { h.dataset.done = "1"; mount(h); } }); }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
-  window.StewGuard = { mount, refresh: boot };
+
+  function boot() {
+    var hosts = document.querySelectorAll("[data-stew-guard], .stew-guard");
+    for (var i = 0; i < hosts.length; i++) mount(hosts[i]);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+
+  window.StewGuard = { api: API, mount: mount, boot: boot, version: "2.0.0" };
 })();
