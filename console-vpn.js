@@ -41,6 +41,10 @@
   .bus-card{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}
   .bus-card b{display:block;font-size:22px;letter-spacing:-.02em}
   .bus-card span{font-size:11.5px;color:var(--tx-3)}
+  .vp-note{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:12.5px;margin-bottom:12px;line-height:1.55}
+  .vp-note.warn{background:#fffaf0;border-color:#e8dcc0}
+  .vp-note.ok{background:#f2fbf5;border-color:#cfe3d5}
+  .vp-code{background:#faf8f1;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:11px;white-space:pre-wrap;margin:8px 0;overflow:auto}
   @media(max-width:900px){.vp-wrap{grid-template-columns:1fr}.bus-grid{grid-template-columns:1fr}}
   </style>`;
   document.head.insertAdjacentHTML("beforeend", css);
@@ -119,10 +123,17 @@
       let regs = [];
       try { regs = (await api("/v1/vpn/regions")).regions || []; } catch (e) { toast(e.message, true); }
       drawMap(regs, (code) => { const s = $("#vp-country"); if (s) s.value = code; });
-      $("#vp-countries").innerHTML = regs.map((r) => `
+      const liveCount = regs.filter((r) => r.live).length;
+      const banner = liveCount
+        ? `<div class="vp-note ok"><b>${liveCount} node${liveCount > 1 ? "s" : ""} online.</b> A node is only listed as live after its agent answers and reports the WireGuard interface up.</div>`
+        : `<div class="vp-note warn"><b>No node is online yet, so no device can be created.</b>
+             A WireGuard tunnel needs a server with UDP. Run this once on any Ubuntu or Debian VPS you control, then register the key it prints:
+             <pre class="vp-code">curl -fsSL https://raw.githubusercontent.com/emmanuelerogian723-alt/stew-cloud-engine/main/scripts/stew-node.sh | sudo bash -s -- --port 51820</pre>
+             Open UDP 51820 and TCP 9100, then POST the printed public key to <code>/v1/vpn/nodes</code> with the country code. The node goes live the moment its agent answers.</div>`;
+      $("#vp-countries").innerHTML = banner + regs.map((r) => `
         <div class="vp-row" data-c="${r.code}">
           <div><div class="nm">${esc(r.name)} <span class="sub">· ${esc(r.city)}</span></div>
-          <div class="sub">${r.live ? "WireGuard · " + esc(r.endpoint) : "Node not provisioned"}</div></div>
+          <div class="sub">${r.live ? "WireGuard · " + esc(r.endpoint) : "No node registered in this country"}</div></div>
           <div><span class="vp-pill ${r.live ? "live" : (r.allowed ? "" : "lock")}">${r.live ? "live" : (r.allowed ? "planned" : "upgrade")}</span></div>
         </div>`).join("");
       const sel = $("#vp-country");
