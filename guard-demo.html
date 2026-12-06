@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stew Guard demo — Stew Cloud</title>
+<link rel="stylesheet" href="/site.css">
+<style>
+  .wrap{max-width:640px}
+  .panel{border:1px solid var(--line);border-radius:10px;padding:18px;margin:18px 0;background:var(--panel)}
+  pre{background:var(--panel-2,#f5f5f5);border:1px solid var(--line);border-radius:8px;padding:12px;
+      font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap;word-break:break-all}
+  input[type=email]{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:7px;margin-bottom:14px;background:transparent;color:inherit;font:inherit}
+  .go{display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:7px;background:var(--tx,#0a0a0a);
+      color:var(--bg,#fff);font-weight:600;border:0;cursor:pointer}
+  code{font-family:ui-monospace,monospace;font-size:12.5px}
+</style></head><body>
+<header class="nav"><div class="wrap"><a class="brand" href="/"><span class="mark"></span>Stew Cloud</a>
+<nav class="navlinks"><a href="/docs">Docs</a><a href="/console">Console</a><a href="/architecture">Architecture</a></nav></div></header>
+<main class="wrap" style="padding:48px 24px 80px">
+  <p class="eyebrow">Stew Guard</p>
+  <h1 style="font-size:34px;margin:8px 0 10px">A gate your backend can actually check.</h1>
+  <p style="color:var(--tx-2,#555);margin-bottom:8px">This page is served from one origin and calls the API on another, which is
+  the case that used to break the widget. Solve it and a single-use pass token appears below.</p>
+
+  <div class="panel">
+    <form id="f">
+      <label for="email" style="font-size:12.5px;color:var(--tx-3,#777)">Email</label>
+      <input id="email" type="email" value="you@example.com" autocomplete="email">
+      <div class="stew-guard" data-sitekey="stg_bd241b9f1515ddac4add"></div>
+      <button class="go" type="submit" style="margin-top:14px">Submit</button>
+    </form>
+  </div>
+
+  <h2 style="font-size:16px;margin:24px 0 8px">What the page saw</h2>
+  <pre id="log">waiting for you to solve the gate</pre>
+
+  <h2 style="font-size:16px;margin:24px 0 8px">How a backend checks it</h2>
+  <pre>curl -X POST https://stew-cloud.vercel.app/api/v1/guard/captcha/consume \
+  -H "content-type: application/json" \
+  -d '{"site_key":"stg_...","pass_token":"ps_....1796...abc"}'
+# first call: {"ok":true,...}   second call: 400 "Pass already used"</pre>
+</main>
+<script src="/guard.js" data-sitekey="stg_bd241b9f1515ddac4add" data-api="https://stew-cloud-engine.onrender.com"></script>
+<script>
+const log=(m)=>{document.getElementById("log").textContent=m;};
+document.addEventListener("stewguard:pass",e=>log("PASS\npass_token="+e.detail.pass_token+"\nexpires="+e.detail.expires));
+document.addEventListener("stewguard:fail",e=>log("REFUSED: "+e.detail.error));
+document.getElementById("f").addEventListener("submit",ev=>{ev.preventDefault();
+  const v=document.querySelector('input[name="stew_pass"]');
+  log(v&&v.value?"Form submitted with stew_pass="+v.value.slice(0,30)+"...":"Blocked: no pass token in the form");});
+</script>
+</body></html>

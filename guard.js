@@ -86,6 +86,12 @@
       if (points.length > 400) points.shift();
     }
     document.addEventListener("pointermove", function (e) { pt(e.clientX, e.clientY); }, { passive: true });
+    document.addEventListener("pointerdown", function (e) { pt(e.clientX, e.clientY); }, { passive: true });
+    document.addEventListener("mousedown", function (e) { pt(e.clientX, e.clientY); }, { passive: true });
+    document.addEventListener("touchstart", function (e) {
+      var t = e.touches && e.touches[0];
+      if (t) pt(t.clientX, t.clientY);
+    }, { passive: true });
     document.addEventListener("touchmove", function (e) {
       var t = e.touches && e.touches[0];
       if (t) pt(t.clientX, t.clientY);
