@@ -154,7 +154,8 @@
   const TITLES = { overview: "Dashboard", products: "Products", keys: "API keys", usage: "Usage", billing: "Billing", storage: "Storage", database: "Database", memory: "Memory", vector: "Vector", jobs: "Jobs", ai: "AI", compute: "Compute", network: "Network", providers: "Providers", vault: "Vault", profile: "Profile", settings: "Settings" };
 
   function route(v) {
-    if (!TITLES[v]) v = "overview";
+    if (!TITLES[v] && !document.getElementById("v-" + v)) v = "overview";
+    if (!TITLES[v]) TITLES[v] = v === "vpn" ? "VPN" : v === "bus" ? "Bus" : v === "guard" ? "Guard" : v;
     VIEW = v;
     $$(".view").forEach((s) => (s.hidden = s.id !== "v-" + v));
     $$(".nav-item[data-view]").forEach((n) => n.classList.toggle("on", n.dataset.view === v));
