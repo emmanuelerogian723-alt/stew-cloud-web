@@ -31,6 +31,15 @@
   .gd-kv span{color:var(--tx-3);font-size:11.5px}
   @media(max-width:900px){.gd-hero{grid-template-columns:1fr}.gd-grid{grid-template-columns:1fr}.gd-kpis{grid-template-columns:1fr}}
   </style>`;
+
+  css += `
+  .gd-rep{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fffdf7}
+  .gd-score{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:700 18px/1 ui-sans-serif;border:1px solid var(--line);background:#fff}
+  .gd-find{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:#fff}
+  .gd-sev{color:#fff;font:600 10px/1 ui-monospace,Menlo,monospace;padding:4px 6px;border-radius:6px;text-transform:uppercase;margin-right:6px}
+  .gd-cwe{font:500 10.5px ui-monospace,Menlo,monospace;color:var(--tx-3);border:1px solid var(--line);border-radius:6px;padding:3px 5px;margin-left:6px}
+  .gd-ev{background:#faf8f1;border:1px solid var(--line);border-radius:8px;padding:8px;font:11.5px ui-monospace,Menlo,monospace;white-space:pre-wrap;margin:8px 0;overflow:auto}
+  .gd-fileh{font:600 12px ui-monospace,Menlo,monospace;color:var(--tx-3);margin:12px 0 6px}`;
   document.head.insertAdjacentHTML("beforeend", css);
 
   const html = `
@@ -58,9 +67,10 @@
   <div class="gd-grid">
     <div class="card"><div class="card-h"><h2>Scan something</h2></div><div class="card-b">
       <div class="field"><label for="gd-kind">What to scan</label>
-        <select id="gd-kind"><option value="code">Source code</option><option value="package">Package (PyPI, checked against OSV)</option><option value="url">URL / link</option></select></div>
+        <select id="gd-kind"><option value="code">Source code</option><option value="ai">AI security review</option><option value="upload">Upload a file</option><option value="link">Link to code (GitHub, GitLab)</option><option value="package">Package (PyPI or npm, checked against OSV)</option><option value="url">URL / link safety</option></select></div>
       <div class="field"><label for="gd-in" id="gd-label">Paste code</label>
         <textarea id="gd-in" rows="6" class="input" placeholder="paste a file or snippet"></textarea></div>
+      <input type="file" id="gd-file" style="display:none" accept=".py,.js,.ts,.tsx,.jsx,.go,.rb,.php,.java,.cs,.rs,.sh,.sql,.yml,.yaml,.json,.txt,.env">
       <button class="btn btn-primary" id="gd-scan">Run scan</button>
       <div id="gd-out" style="margin-top:12px"></div>
     </div></div>
@@ -98,18 +108,85 @@
     el.style.boxShadow = "inset 0 0 0 14px #fff";
   }
 
+
+  const SEV = { critical: "#b42318", high: "#c2410c", medium: "#a15c00", low: "#3f3f46" };
+
+  function renderStatic(d) {
+    if (!d) return "";
+    const fs = (d.findings || []).map((f) =>
+      `<div class="gd-find"><b>${esc(f.id || f.kind || "finding")}</b> <span class="dim">line ${esc(f.line || "?")}</span>
+        <div class="sub" style="font:11.5px ui-monospace,Menlo,monospace">${esc(f.match || f.text || "")}</div></div>`).join("");
+    return `<div class="gd-rep"><div class="gd-score">${esc(d.score)}</div><div><b>Static scan</b>
+      <div class="sub">${(d.findings || []).length} findings</div></div></div>${fs}`;
+  }
+
+  function renderAiBlock(a) {
+    if (!a) return "";
+    const fs = (a.findings || []).map((f) => {
+      const col = SEV[f.severity] || SEV.medium;
+      return `<div class="gd-find">
+        <div><span class="gd-sev" style="background:${col}">${esc(f.severity)}</span>
+          <b>${esc(f.title)}</b> <span class="dim">line ${esc(f.line || "?")}</span>
+          ${f.cwe ? `<span class="gd-cwe">${esc(f.cwe)}</span>` : ""}</div>
+        ${f.evidence ? `<pre class="gd-ev">${esc(f.evidence)}</pre>` : ""}
+        <div class="sub"><b>Why</b> ${esc(f.why)}</div>
+        <div class="sub"><b>Fix</b> ${esc(f.fix)}</div>
+      </div>`;
+    }).join("");
+    const model = a.model ? `<span class="gd-cwe">${esc(a.model.split("/").pop())}</span>` : "";
+    return `<div class="gd-rep"><div class="gd-score">${a.score == null ? "—" : esc(a.score)}</div>
+      <div><b>AI review</b> ${model}<div class="sub">${esc(a.summary || "")}</div></div></div>${fs}`;
+  }
+
+  function renderAi(out, r) {
+    if (r.files) {
+      out.innerHTML = `<div class="sub" style="margin-bottom:8px">${esc(r.source)} · ${r.findings} findings across ${r.files.length} files</div>`
+        + r.files.map((f) => `<div class="gd-fileh">${esc(f.name)}</div>` + renderAiBlock(f)).join("");
+      return;
+    }
+    out.innerHTML = renderAiBlock(r);
+  }
+
   async function wire() {
     const kindSel = $("#gd-kind"), inp = $("#gd-in"), lbl = $("#gd-label");
     kindSel.onchange = () => {
       const k = kindSel.value;
-      lbl.textContent = k === "code" ? "Paste code" : k === "package" ? "Package name, optionally with @version" : "URL";
-      inp.rows = k === "code" ? 6 : 1;
-      inp.placeholder = k === "code" ? "paste a file or snippet" : k === "package" ? "requests@2.19.0" : "https://example.com/login";
+      const map = {
+        code: ["Paste code", 6, "paste a file or snippet"],
+        ai: ["Paste code for the AI reviewer", 8, "the model reads it and quotes what it finds"],
+        upload: ["Choose a file", 1, "pick a source file with the button above"],
+        link: ["Link to code", 1, "https://github.com/user/repo or a file URL"],
+        package: ["Package name", 1, "lodash@4.17.15 or requests@2.19.0"],
+        url: ["URL to check", 1, "https://example.com/login"]
+      };
+      const m = map[k] || map.code;
+      lbl.textContent = m[0]; inp.rows = m[1]; inp.placeholder = m[2];
+      inp.style.display = (k === "upload") ? "none" : "";
+      if (k === "upload") { $("#gd-file").click(); }
     };
     $("#gd-scan").onclick = async () => {
       const out = $("#gd-out"); out.innerHTML = "Scanning…";
       try {
         let r;
+        if (kindSel.value === "ai") {
+          r = await api("/v1/guard/scan/ai", { method: "POST", body: { code: inp.value, name: "console" } });
+          return renderAi(out, r);
+        }
+        if (kindSel.value === "link") {
+          r = await api("/v1/guard/scan/ai", { method: "POST", body: { url: inp.value.trim() } });
+          return renderAi(out, r);
+        }
+        if (kindSel.value === "upload") {
+          const f = $("#gd-file").files && $("#gd-file").files[0];
+          if (!f) { out.innerHTML = "Pick a file first."; return; }
+          const fd = new FormData(); fd.append("file", f);
+          const tk = localStorage.getItem("stew_token") || "";
+          const res = await fetch("/api/v1/guard/scan/upload", { method: "POST", headers: { authorization: "Bearer " + tk }, body: fd });
+          const j = await res.json();
+          if (!res.ok) throw new Error(j.detail || "Upload failed");
+          out.innerHTML = renderStatic(j.static) + renderAiBlock(j.ai);
+          return;
+        }
         if (kindSel.value === "code") r = await api("/v1/guard/scan/code", { method: "POST", body: { code: inp.value, name: "console" } });
         else if (kindSel.value === "package") { const [p, v] = inp.value.split("@"); r = await api("/v1/guard/scan/package", { method: "POST", body: { package: p.trim(), version: (v || "").trim() } }); }
         else r = await api("/v1/guard/scan/url", { method: "POST", body: { url: inp.value.trim() } });
