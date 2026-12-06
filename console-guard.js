@@ -21,6 +21,14 @@
   .sev.critical{background:#fde8e6;color:#b42318}.sev.high{background:#fff1e0;color:#a15c00}
   .sev.medium{background:#fff8db;color:#8a6100}.sev.low{background:#eef2f5;color:#556}
   .gd-row{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;border-bottom:1px solid #f2efe6;padding:9px 0;font-size:12.5px}
+  .gd-meter{height:6px;border-radius:99px;background:#f1efe6;overflow:hidden;margin:8px 0 10px}
+  .gd-meter i{display:block;height:100%;border-radius:99px}
+  .gd-chip{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:99px;border:1px solid var(--line);color:var(--tx-3);text-transform:uppercase;letter-spacing:.04em}
+  .gd-chip.dc{border-color:#e6d7b8;color:#8a5a00;background:#fff9ea}
+  .gd-chip.mobile{border-color:#cfe3d5;color:#0a7a43;background:#f2fbf5}
+  .gd-chip.anon{border-color:#f0cfd2;color:#b42318;background:#fdf3f4}
+  .gd-kv{display:grid;grid-template-columns:88px 1fr;gap:6px 10px;font-size:12.5px;margin-top:8px}
+  .gd-kv span{color:var(--tx-3);font-size:11.5px}
   @media(max-width:900px){.gd-hero{grid-template-columns:1fr}.gd-grid{grid-template-columns:1fr}.gd-kpis{grid-template-columns:1fr}}
   </style>`;
   document.head.insertAdjacentHTML("beforeend", css);
@@ -33,6 +41,20 @@
     <div><div class="gd-kpis" id="gd-kpis"></div>
       <p class="sub" style="font-size:12px;color:var(--tx-3);margin:12px 0 0" id="gd-note">Score is the average safety of your recent scans. 100 means nothing found.</p></div>
   </div>
+  <div class="gd-grid" style="grid-template-columns:1fr 1fr;margin-top:14px">
+    <div class="card"><div class="card-h"><h2>IP &amp; ASN intelligence</h2><span class="dim">no key required</span></div>
+      <div class="card-b">
+        <div class="field"><label for="gd-ip">Inspect an address</label>
+          <div class="row"><input id="gd-ip" class="input" placeholder="102.89.33.1" style="flex:1">
+            <button class="btn btn-primary" id="gd-ip-go">Look up</button></div></div>
+        <div id="gd-ip-out"><p class="sub" style="font-size:12px;color:var(--tx-3);margin:6px 0 0">ASN, network type, anonymiser status and whether the address is blocked. The same lookup runs on every CAPTCHA verification.</p></div>
+      </div></div>
+    <div class="card"><div class="card-h"><h2>Threats</h2><span class="dim" id="gd-th-window">7 days</span></div>
+      <div class="card-b" id="gd-threats"><p class="sub" style="font-size:12px;color:var(--tx-3)">Loading…</p></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="card-h"><h2>Blocklist</h2><span class="dim">refused before any puzzle is shown</span></div>
+    <div class="card-b" id="gd-blocks"><p class="sub" style="font-size:12px;color:var(--tx-3)">Loading…</p></div></div>
+
   <div class="gd-grid">
     <div class="card"><div class="card-h"><h2>Scan something</h2></div><div class="card-b">
       <div class="field"><label for="gd-kind">What to scan</label>
@@ -121,8 +143,87 @@
         }
       } catch (e) {}
     }
-    $("#gd-refresh").onclick = load;
-    load();
+    // ── IP and ASN intelligence
+    function repClass(c) {
+      if (c === "anonymizer") return "anon";
+      if (c === "datacenter") return "dc";
+      if (c === "mobile" || c === "residential") return "mobile";
+      return "";
+    }
+    function riskColour(r) { return r >= 70 ? "#b42318" : r >= 35 ? "#a15c00" : "#0a7a43"; }
+    function renderRep(d) {
+      const out = $("#gd-ip-out");
+      if (!d || d.ok === false) { out.innerHTML = `<span style="color:#b42318;font-size:12.5px">${esc(d && d.error ? d.error : "lookup failed")}</span>`; return; }
+      const r = d.risk || 0;
+      const rows = [
+        ["ASN", d.asn ? "AS" + d.asn : "unknown"],
+        ["Network", d.org || d.isp || "unknown"],
+        ["Location", [d.city, d.country].filter(Boolean).join(", ") || "unknown"],
+        ["Blocked", d.blocked ? "yes" : "no"],
+      ].map(([k, v]) => `<span>${k}</span><b>${esc(String(v))}</b>`).join("");
+      out.innerHTML = `
+        <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+          <b style="font-size:20px;letter-spacing:-.02em">${r}</b><span class="sub" style="font-size:11.5px;color:var(--tx-3)">risk</span>
+          <span class="gd-chip ${repClass(d.classification)}">${esc(d.classification || "unknown")}</span></div>
+        <div class="gd-meter"><i style="width:${r}%;background:${riskColour(r)}"></i></div>
+        <div class="gd-kv">${rows}</div>
+        ${(d.reasons || []).length ? `<div style="margin-top:10px;font-size:12px;color:var(--tx-2)">${d.reasons.map((x) => "• " + esc(x)).join("<br>")}</div>` : ""}
+        <div class="row" style="margin-top:12px">
+          <button class="btn btn-sm" id="gd-ip-toggle">${d.blocked ? "Unblock" : "Block this address"}</button>
+          <button class="btn btn-sm" id="gd-ip-refresh">Re-check</button></div>`;
+      $("#gd-ip-refresh").onclick = () => ipLookup(d.ip, true);
+      $("#gd-ip-toggle").onclick = async () => {
+        try {
+          if (d.blocked) await api("/v1/guard/ip/block/" + encodeURIComponent(d.ip), { method: "DELETE" });
+          else await api("/v1/guard/ip/block", { method: "POST", body: { ip: d.ip, reason: "blocked from console" } });
+          await ipLookup(d.ip, true); loadBlocks();
+        } catch (e) { out.insertAdjacentHTML("beforeend", `<div style="color:#b42318;font-size:12px;margin-top:8px">${esc(e.message)}</div>`); }
+      };
+    }
+    async function ipLookup(ip, refresh) {
+      if (!ip) return;
+      $("#gd-ip-out").innerHTML = `<p class="sub" style="font-size:12px;color:var(--tx-3)">Looking up ${esc(ip)}…</p>`;
+      try { renderRep(await api(`/v1/guard/ip/${encodeURIComponent(ip)}${refresh ? "?refresh=true" : ""}`)); }
+      catch (e) { $("#gd-ip-out").innerHTML = `<span style="color:#b42318;font-size:12.5px">${esc(e.message)}</span>`; }
+    }
+    $("#gd-ip-go").onclick = () => ipLookup($("#gd-ip").value.trim());
+    $("#gd-ip").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#gd-ip-go").click(); });
+
+    async function loadThreats() {
+      try {
+        const d = await api("/v1/guard/threats");
+        $("#gd-th-window").textContent = d.window_days + " days";
+        const ips = (d.top_ips || []).map((x) => `<div class="gd-row"><div><b>${esc(x.ip)}</b>
+            <div class="sub" style="color:var(--tx-3)">${x.asn ? "AS" + esc(String(x.asn)) + " · " + esc(x.org || "") : "no ASN cached"}</div></div>
+            <span class="gd-chip">${x.events}</span></div>`).join("");
+        const kinds = (d.by_kind || []).map((k) => `<div class="gd-row"><div>${esc(k.kind)}</div><b>${k.count}</b></div>`).join("");
+        $("#gd-threats").innerHTML = (ips || kinds)
+          ? `<p class="sub" style="font-size:11.5px;color:var(--tx-3);margin:0 0 6px">Top addresses</p>${ips || '<p class="sub" style="font-size:12px;color:var(--tx-3)">No blocked addresses yet.</p>'}
+             <p class="sub" style="font-size:11.5px;color:var(--tx-3);margin:12px 0 6px">By verdict</p>${kinds || '<p class="sub" style="font-size:12px;color:var(--tx-3)">No events in this window.</p>'}
+             <p class="sub" style="font-size:11px;color:var(--tx-3);margin:10px 0 0">${d.tor_exits_known} Tor exit nodes known to the reputation list.</p>`
+          : `<p class="sub" style="font-size:12px;color:var(--tx-3)">No detections in the last ${d.window_days} days.</p>`;
+      } catch (e) { $("#gd-threats").innerHTML = `<span style="color:#b42318;font-size:12px">${esc(e.message)}</span>`; }
+    }
+
+    async function loadBlocks() {
+      try {
+        const d = await api("/v1/guard/ip/blocks");
+        $("#gd-blocks").innerHTML = (d.blocks || []).length
+          ? d.blocks.map((b) => `<div class="gd-row"><div><b>${esc(b.ip)}</b>
+              <div class="sub" style="color:var(--tx-3)">${esc(b.reason || "no reason given")}${b.until ? " · expires " + new Date(b.until * 1000).toLocaleString() : " · permanent"}</div></div>
+              <button class="btn btn-sm" data-unblock="${esc(b.ip)}">Remove</button></div>`).join("")
+          : `<p class="sub" style="font-size:12px;color:var(--tx-3)">No addresses blocked. Look up an address above to block it.</p>`;
+        $("#gd-blocks").querySelectorAll("[data-unblock]").forEach((btn) => {
+          btn.onclick = async () => {
+            try { await api("/v1/guard/ip/block/" + encodeURIComponent(btn.dataset.unblock), { method: "DELETE" }); loadBlocks(); }
+            catch (e) { alert(e.message); }
+          };
+        });
+      } catch (e) { $("#gd-blocks").innerHTML = `<span style="color:#b42318;font-size:12px">${esc(e.message)}</span>`; }
+    }
+
+    $("#gd-refresh").onclick = () => { load(); loadThreats(); loadBlocks(); };
+    load(); loadThreats(); loadBlocks();
   }
 
   function sync() {
