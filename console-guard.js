@@ -98,6 +98,18 @@
       nav.insertAdjacentHTML("beforeend", `<a class="nav-item" data-view="guard"><svg><use href="#i-net"/></svg> Guard</a>`);
     }
     wire();
+
+    // the router only binds the links it created, so this panel shows itself
+    const link = nav && nav.querySelector('[data-view="guard"]');
+    function showSelf(e) {
+      if (e) e.preventDefault();
+      document.querySelectorAll(".view").forEach((v) => { v.hidden = v.id !== "v-guard"; });
+      document.querySelectorAll(".nav-item").forEach((n) => n.classList.toggle("on", n.getAttribute("data-view") === "guard"));
+      if (location.hash !== "#guard") history.replaceState(null, "", "#guard");
+      window.scrollTo(0, 0);
+    }
+    if (link) link.addEventListener("click", showSelf);
+    if (location.hash === "#guard") setTimeout(showSelf, 0);
   }
 
   function ring(score) {
