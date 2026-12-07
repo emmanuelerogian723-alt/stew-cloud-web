@@ -1,0 +1,170 @@
+/* Stew Cloud "Nebula" theme.
+   Loaded after console.css. It restyles the shell and the VPN and Network pages to the
+   deep-navy glass look: glowing hero, stat tiles, rounded glass cards, blue primary actions.
+   Everything is scoped under body.nebula so the rest of the console keeps working if this
+   file fails to load. */
+
+body.nebula{
+  --bg:#050b1a; --panel:#0a1426; --panel-2:#0d1a31; --line:#15233f; --line-2:#1f3358;
+  --tx:#eaf1ff; --tx-2:#b4c4e2; --mu:#7f93b8;
+  --mint:#2be38b; --mint-dim:rgba(43,227,139,.13);
+  --blue:#2f7bff; --blue-2:#5b9bff; --blue-glow:rgba(47,123,255,.35);
+  --violet:#8b5cf6; --amber:#ffb020; --rose:#ff6b8b; --cyan:#22d3ee;
+  --r:12px; --r-lg:16px;
+  background:
+    radial-gradient(1200px 520px at 78% -8%, rgba(47,123,255,.22), transparent 60%),
+    radial-gradient(900px 480px at -10% 30%, rgba(139,92,246,.10), transparent 60%),
+    var(--bg);
+}
+
+/* ── shell ───────────────────────────────────────── */
+body.nebula .sidebar,
+body.nebula aside{background:linear-gradient(180deg,#07112a,#050b1a);border-right:1px solid var(--line)}
+body.nebula .nav-item{border-radius:12px;color:var(--tx-2);transition:.15s}
+body.nebula .nav-item:hover{background:rgba(47,123,255,.08);color:var(--tx)}
+body.nebula .nav-item.on,
+body.nebula .nav-item.active{background:linear-gradient(135deg,#2f7bff,#1f5fe0);color:#fff;
+  box-shadow:0 8px 24px -8px var(--blue-glow),0 0 0 1px rgba(255,255,255,.06) inset}
+body.nebula .topbar{background:rgba(5,11,26,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+body.nebula .card{background:linear-gradient(180deg,rgba(13,26,49,.92),rgba(9,19,38,.92));
+  border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 18px 40px -26px rgba(0,0,0,.8)}
+body.nebula .card-h{border-bottom:1px solid var(--line)}
+body.nebula .btn{border-radius:11px;background:rgba(15,30,58,.8);border:1px solid var(--line-2);color:var(--tx)}
+body.nebula .btn:hover{border-color:var(--blue-2);background:rgba(47,123,255,.12)}
+body.nebula .btn-primary{background:linear-gradient(135deg,#2f7bff,#1f5fe0);border-color:#3b84ff;color:#fff;
+  box-shadow:0 10px 26px -10px var(--blue-glow)}
+body.nebula .btn-primary:hover{background:linear-gradient(135deg,#4a8cff,#2f6fee);border-color:#5b9bff}
+body.nebula .btn-danger{border-color:rgba(255,107,139,.45);color:#ff9db3}
+body.nebula .field input,body.nebula .field select,body.nebula .field textarea{
+  background:rgba(8,17,34,.9);border:1px solid var(--line-2);border-radius:11px}
+body.nebula .field input:focus,body.nebula .field select:focus{border-color:var(--blue-2);box-shadow:0 0 0 3px rgba(47,123,255,.18)}
+
+/* ── hero header ─────────────────────────────────── */
+.nb-hero{position:relative;display:flex;align-items:center;gap:20px;padding:22px 24px;margin-bottom:16px;
+  border:1px solid var(--line);border-radius:20px;overflow:hidden;
+  background:
+    radial-gradient(520px 220px at 88% 20%, rgba(47,123,255,.38), transparent 70%),
+    radial-gradient(300px 160px at 70% 90%, rgba(34,211,238,.14), transparent 70%),
+    linear-gradient(135deg,#0a1630,#07102a)}
+.nb-hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(circle,rgba(120,170,255,.55) 1px,transparent 1.6px);
+  background-size:26px 26px;mask-image:radial-gradient(420px 200px at 90% 30%,#000,transparent 75%);
+  -webkit-mask-image:radial-gradient(420px 200px at 90% 30%,#000,transparent 75%)}
+.nb-ico{flex:none;width:68px;height:68px;border-radius:20px;display:grid;place-items:center;
+  background:linear-gradient(145deg,#1b4fd6,#0e2f86);box-shadow:0 14px 34px -12px var(--blue-glow),0 0 0 1px rgba(255,255,255,.1) inset}
+.nb-ico svg{width:34px;height:34px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nb-hero h1{font-size:34px;font-weight:700;letter-spacing:-.03em}
+.nb-hero p{color:var(--tx-2);max-width:520px;margin-top:4px;font-size:13.5px}
+.nb-hero .nb-act{margin-left:auto;position:relative;z-index:1}
+
+/* ── stat tiles ──────────────────────────────────── */
+.nb-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.nb-stat{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;
+  background:linear-gradient(180deg,rgba(13,26,49,.95),rgba(9,19,38,.95));border:1px solid var(--line)}
+.nb-stat .si{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.nb-stat .si svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.si.b{background:linear-gradient(145deg,#2f7bff,#1b4fd6)}
+.si.g{background:linear-gradient(145deg,#22c55e,#15803d)}
+.si.v{background:linear-gradient(145deg,#8b5cf6,#5b34c9)}
+.si.o{background:linear-gradient(145deg,#ffb020,#d97706)}
+.nb-stat b{display:block;font-family:"Space Grotesk",Inter,sans-serif;font-size:26px;line-height:1.05;letter-spacing:-.02em}
+.nb-stat span{font-size:12.5px;color:var(--tx-2)}
+.nb-stat em{font-style:normal;font-size:11.5px;color:var(--mint);margin-left:6px}
+
+/* ── layout ──────────────────────────────────────── */
+.nb-grid{display:grid;gap:16px;margin-bottom:16px}
+.nb-g-2{grid-template-columns:1.3fr 1fr}
+.nb-g-3{grid-template-columns:1.6fr 1fr}
+.nb-card{padding:0;overflow:hidden}
+.nb-ch{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.nb-ch .ci{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(47,123,255,.16);color:var(--blue-2)}
+.nb-ch .ci svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nb-ch h2{font-size:17px}
+.nb-ch small{display:block;color:var(--mu);font-size:12px;margin-top:1px}
+.nb-ch .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.nb-cb{padding:16px 18px}
+
+/* ── world map ───────────────────────────────────── */
+.nb-map{position:relative;background:radial-gradient(500px 240px at 50% 40%,rgba(47,123,255,.14),transparent 70%),#07112a;
+  border-radius:0 0 16px 16px;min-height:250px}
+.nb-map svg{width:100%;height:auto;display:block}
+.nb-map .land{fill:#17315f;opacity:.9}
+.nb-map .grid line{stroke:rgba(110,160,255,.07)}
+.nb-pin{cursor:pointer}
+.nb-pin .halo{fill:var(--blue);opacity:.22;animation:nbPulse 2.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.nb-pin.live .halo{fill:var(--mint)}
+.nb-pin.off .halo{animation:none;opacity:.1}
+.nb-pin text{font-size:10px;fill:#c7d6f5;paint-order:stroke;stroke:#07112a;stroke-width:3px}
+@keyframes nbPulse{0%{transform:scale(.6);opacity:.5}100%{transform:scale(2.4);opacity:0}}
+.nb-legend{position:absolute;left:14px;bottom:12px;display:flex;gap:8px;align-items:center;padding:7px 12px;border-radius:12px;
+  background:rgba(7,17,42,.82);border:1px solid var(--line-2);font-size:12px;color:var(--tx-2)}
+.nb-legend i{width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint)}
+
+/* ── node rows ───────────────────────────────────── */
+.nb-search{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:rgba(8,17,34,.9);border:1px solid var(--line-2);min-width:200px}
+.nb-search svg{width:15px;height:15px;stroke:var(--mu);fill:none;stroke-width:2}
+.nb-search input{background:none;border:0;outline:0;width:100%;font-size:13px}
+.nb-rows{display:flex;flex-direction:column}
+.nb-row{display:flex;align-items:center;gap:14px;padding:11px 18px;border-bottom:1px solid var(--line);transition:.12s}
+.nb-row:last-child{border-bottom:0}
+.nb-row:hover{background:rgba(47,123,255,.05)}
+.nb-flag{flex:none;width:38px;height:26px;border-radius:5px;display:grid;place-items:center;font-size:19px;
+  background:rgba(255,255,255,.04);border:1px solid var(--line-2)}
+.nb-nm{font-weight:600;font-size:14px}
+.nb-nm small{font-weight:400;color:var(--mu);margin-left:6px}
+.nb-sub{font-size:11.5px;color:var(--mu);margin-top:1px}
+.nb-row .grow{flex:1;min-width:0}
+.nb-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  background:rgba(47,123,255,.14);color:#8db6ff;border:1px solid rgba(47,123,255,.3)}
+.nb-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.nb-pill.live{background:rgba(43,227,139,.13);color:var(--mint);border-color:rgba(43,227,139,.35)}
+.nb-pill.lock{background:rgba(255,176,32,.12);color:var(--amber);border-color:rgba(255,176,32,.32)}
+.nb-pill.off{background:rgba(127,147,184,.12);color:var(--mu);border-color:rgba(127,147,184,.25)}
+.nb-pill.warn{background:rgba(255,176,32,.12);color:var(--amber);border-color:rgba(255,176,32,.32)}
+
+/* ── feature + quick action lists ────────────────── */
+.nb-feat{list-style:none;display:flex;flex-direction:column;gap:11px}
+.nb-feat li{display:flex;align-items:center;gap:11px;font-size:13.5px;color:var(--tx)}
+.nb-feat li::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;
+  background:#22c55e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.4l3 3 6-6.4' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.nb-qa{display:flex;flex-direction:column;gap:8px}
+.nb-qa button,.nb-qa a{display:flex;align-items:center;justify-content:center;gap:8px;padding:9px;border-radius:11px;
+  background:rgba(13,26,49,.8);border:1px solid var(--line-2);font-size:13px;font-weight:600;color:var(--tx);transition:.15s}
+.nb-qa button:hover,.nb-qa a:hover{border-color:var(--blue-2);background:rgba(47,123,255,.12)}
+.nb-help{display:flex;gap:12px;align-items:center;padding:14px 16px}
+.nb-help .ci{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(47,123,255,.16);color:var(--blue-2)}
+
+/* ── tools tiles + toggles (network) ─────────────── */
+.nb-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.nb-tool{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border-radius:14px;cursor:pointer;
+  background:rgba(13,26,49,.8);border:1px solid var(--line-2);font-size:13px;font-weight:600;color:var(--tx);transition:.15s}
+.nb-tool:hover,.nb-tool.on{border-color:var(--blue-2);background:rgba(47,123,255,.13);transform:translateY(-1px)}
+.nb-tool svg{width:24px;height:24px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nb-set{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.nb-set:last-child{border-bottom:0}
+.nb-set .si2{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(47,123,255,.14);color:var(--blue-2)}
+.nb-set b{display:block;font-size:14px}
+.nb-set small{color:var(--mu);font-size:12px}
+.nb-sw{margin-left:auto;position:relative;width:46px;height:26px;border-radius:99px;background:#1b2a47;cursor:pointer;transition:.2s;flex:none;border:0}
+.nb-sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.nb-sw.on{background:var(--blue)}
+.nb-sw.on::after{left:23px}
+.nb-out{margin-top:12px;padding:12px 14px;border-radius:12px;background:#060e20;border:1px solid var(--line-2);
+  font:12px/1.55 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;max-height:280px;overflow:auto;color:#cfe0ff}
+.nb-note{padding:12px 14px;border-radius:12px;font-size:12.5px;line-height:1.55;margin:12px 18px;border:1px solid var(--line-2);background:rgba(47,123,255,.07)}
+.nb-note.ok{background:rgba(43,227,139,.07);border-color:rgba(43,227,139,.3)}
+.nb-note.warn{background:rgba(255,176,32,.07);border-color:rgba(255,176,32,.3)}
+
+/* ── dashboard polish for every other view ───────── */
+body.nebula .phead{margin-bottom:16px}
+body.nebula .phead h1{font-size:30px;letter-spacing:-.03em}
+body.nebula .grid.g-4>.card,body.nebula .stat{background:linear-gradient(180deg,rgba(13,26,49,.95),rgba(9,19,38,.95));
+  border:1px solid var(--line);border-radius:16px}
+body.nebula table th{color:var(--mu);font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+body.nebula table tr:hover td{background:rgba(47,123,255,.05)}
+body.nebula pre.code,body.nebula .code{background:#060e20;border:1px solid var(--line-2);border-radius:12px}
+body.nebula .x-toast{background:#0d1a31;border:1px solid var(--line-2);color:var(--tx);border-radius:12px;box-shadow:0 14px 34px -12px rgba(0,0,0,.7)}
+body.nebula .x-toast.bad{background:#3a0f1a;border-color:rgba(255,107,139,.5)}
+
+@media(max-width:1000px){.nb-stats{grid-template-columns:repeat(2,1fr)}.nb-g-2,.nb-g-3{grid-template-columns:1fr}.nb-hero h1{font-size:28px}}
+@media(max-width:560px){.nb-stats{grid-template-columns:1fr 1fr}.nb-tools{grid-template-columns:repeat(2,1fr)}.nb-hero{flex-direction:column;align-items:flex-start}.nb-hero .nb-act{margin-left:0}}
