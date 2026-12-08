@@ -612,9 +612,10 @@
 
   function showAiTab(t) {
     $$("#ai-tabs .tab").forEach((b) => b.classList.toggle("on", b.dataset.aitab === t));
-    ["catalog", "play", "code", "usage"].forEach((x) => ($("#ai-" + x).hidden = x !== t));
+    ["catalog", "play", "code", "usage", "vision"].forEach((x) => { const el = $("#ai-" + x); if (el) el.hidden = x !== t; });
     if (t === "usage") paintAiUsage().catch((e) => toast(e.message, true));
     if (t === "code") paintCode();
+    if (t === "vision" && window.__stewVision) window.__stewVision();
   }
 
   function snippet(model, lang) {
@@ -876,7 +877,7 @@
     overview: renderOverview, products: renderProducts, keys: renderKeys, usage: renderUsage,
     billing: renderBilling, storage: renderStorage, database: renderDatabase, memory: renderMemory,
     vector: renderVector, jobs: renderJobs, ai: renderAi, compute: renderCompute,
-    network: renderInbox, providers: renderProviders, vault: renderVault, profile: renderProfile, settings: renderSettings,
+    network: async () => { if (window.__nebulaNet) return window.__nebulaNet(); return renderInbox(); }, providers: renderProviders, vault: renderVault, profile: renderProfile, settings: renderSettings,
   };
 
   $("#btn-new").onclick = () => { location.hash = "keys"; setTimeout(() => $("#new-key").click(), 60); };

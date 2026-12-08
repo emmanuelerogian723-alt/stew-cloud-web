@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem("stew-theme")||"light";document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
 <link rel="stylesheet" href="/console.css">
-<link rel="stylesheet" href="/console-nebula.css?v=1">
+<link rel="stylesheet" href="/console-nebula.css?v=3">
 </head>
 <body>
 
@@ -259,6 +259,7 @@ Object storage has zero egress fees</textarea></div>
         <button class="tab on" data-aitab="catalog">Catalog</button>
         <button class="tab" data-aitab="play">Playground</button>
         <button class="tab" data-aitab="code">Code</button>
+        <button class="tab" data-aitab="vision">Vision &amp; OCR</button>
         <button class="tab" data-aitab="usage">Usage</button>
       </div>
 
@@ -281,6 +282,8 @@ Object storage has zero egress fees</textarea></div>
           <pre class="codebox" id="code-out"></pre>
           <div class="card-f">Replace <code>YOUR_STEW_KEY</code> with a key from API keys. Same format as the OpenAI SDK.</div></div>
       </div>
+
+      <div id="ai-vision" class="aipane" hidden></div>
 
       <div id="ai-usage" class="aipane" hidden>
         <div class="grid g4" id="ai-usage-stats"></div>
@@ -369,11 +372,12 @@ Object storage has zero egress fees</textarea></div>
 <script src="/console-extras.js?v=2" defer></script>
 <script src="/console-extras2.js?v=1" defer></script>
 <script src="/console-setia.js?v=1" defer></script>
-<script src="/console-vpn.js?v=2" defer></script>
-<script src="/console-nebula.js?v=1" defer></script>
+<script src="/console-vpn.js?v=3" defer></script>
+<script src="/console-nebula.js?v=4" defer></script>
+<script src="/console-vision.js?v=1" defer></script>
 <script src="/console-neteng.js?v=1" defer></script>
 <script src="/console-guard.js?v=7" defer></script>
 <script src="/guard.js?v=5" defer></script>
-<script src="/console.js?v=7" defer></script>
+<script src="/console.js?v=8" defer></script>
 </body>
 </html>

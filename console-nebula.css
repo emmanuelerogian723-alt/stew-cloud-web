@@ -168,3 +168,68 @@ body.nebula .x-toast.bad{background:#3a0f1a;border-color:rgba(255,107,139,.5)}
 
 @media(max-width:1000px){.nb-stats{grid-template-columns:repeat(2,1fr)}.nb-g-2,.nb-g-3{grid-template-columns:1fr}.nb-hero h1{font-size:28px}}
 @media(max-width:560px){.nb-stats{grid-template-columns:1fr 1fr}.nb-tools{grid-template-columns:repeat(2,1fr)}.nb-hero{flex-direction:column;align-items:flex-start}.nb-hero .nb-act{margin-left:0}}
+
+/* ── Bus page (shares .vp-row / .bus-card markup from console-vpn.js) ───── */
+body.nebula .vp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;margin-bottom:8px;
+  border:1px solid var(--line-2);border-radius:12px;background:rgba(13,26,49,.8)}
+body.nebula .vp-row .nm,body.nebula .vp-row b{font-weight:600;font-size:13.5px}
+body.nebula .vp-row .sub,body.nebula .sub{font-size:11.5px;color:var(--mu)}
+body.nebula .vp-row code,body.nebula .vp-dev code{background:#060e20;border:1px solid var(--line-2);padding:2px 7px;border-radius:7px;font-size:11px;color:#cfe0ff}
+body.nebula .bus-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+body.nebula .bus-card{padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(13,26,49,.95),rgba(9,19,38,.95))}
+body.nebula .bus-card b{display:block;font:700 28px "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+body.nebula .bus-card span{font-size:12.5px;color:var(--tx-2)}
+body.nebula .vp-note{border:1px solid var(--line-2);border-radius:12px;padding:12px 14px;background:rgba(47,123,255,.07)}
+
+/* ── Sign-in screen: same glass look instead of a white page ───────────── */
+body.nebula-auth{background:radial-gradient(900px 480px at 70% -10%,rgba(47,123,255,.28),transparent 60%),#050b1a;color:#eaf1ff}
+body.nebula-auth #auth .auth-card{padding:28px;border:1px solid #15233f;border-radius:20px;background:linear-gradient(180deg,rgba(13,26,49,.92),rgba(9,19,38,.92));box-shadow:0 30px 70px -30px rgba(0,0,0,.9)}
+body.nebula-auth .mark{background:linear-gradient(135deg,#2f7bff,#1b4fd6);color:#fff}
+body.nebula-auth .sub,body.nebula-auth .hint{color:#7f93b8}
+body.nebula-auth .switch{background:#0a1426;border-color:#1f3358}
+body.nebula-auth .switch button.on{background:#13244a;color:#fff}
+body.nebula-auth .field input{background:#08111f;border:1px solid #1f3358;color:#eaf1ff;border-radius:11px}
+body.nebula-auth .field input:focus{border-color:#5b9bff;box-shadow:0 0 0 3px rgba(47,123,255,.18)}
+body.nebula-auth .btn-primary{background:linear-gradient(135deg,#2f7bff,#1f5fe0);border-color:#3b84ff;color:#fff}
+body.nebula-auth .btn{background:#0d1a31;border-color:#1f3358;color:#eaf1ff}
+@media(max-width:900px){body.nebula .bus-grid{grid-template-columns:1fr}}
+
+/* ── Every other dashboard page: recolour the light-only cards to Nebula ──
+   Guard, AI/Compute extras and the Setia chat were written with white
+   backgrounds. These overrides keep their layout and swap the palette. */
+body.nebula .x-card{background:linear-gradient(180deg,rgba(13,26,49,.95),rgba(9,19,38,.95));border:1px solid var(--line);border-radius:16px}
+body.nebula .x-in,body.nebula .x-ta,body.nebula .x-sel{background:rgba(8,17,34,.9);border:1px solid var(--line-2);color:var(--tx);border-radius:11px}
+body.nebula .x-in:focus,body.nebula .x-ta:focus,body.nebula .x-sel:focus{border-color:var(--blue-2);outline:0;box-shadow:0 0 0 3px rgba(47,123,255,.18)}
+body.nebula .x-btn{background:rgba(15,30,58,.8);border:1px solid var(--line-2);color:var(--tx);border-radius:11px}
+body.nebula .x-btn:hover{border-color:var(--blue-2);background:rgba(47,123,255,.12)}
+body.nebula .x-btn.ghost{background:rgba(15,30,58,.8);color:var(--tx)}
+body.nebula .x-btn.primary,body.nebula .x-btn.pri{background:linear-gradient(135deg,#2f7bff,#1f5fe0);border-color:#3b84ff;color:#fff}
+body.nebula .ai-media .ghost{background:rgba(15,30,58,.8);color:var(--tx)}
+body.nebula .setia-m.ai{background:rgba(13,26,49,.95);border:1px solid var(--line-2);color:var(--tx)}
+body.nebula .setia-m.me,body.nebula .setia-m.user{background:linear-gradient(135deg,#2f7bff,#1f5fe0);color:#fff}
+body.nebula .setia-f{background:#07112a;border-top:1px solid var(--line)}
+body.nebula .setia-f input,body.nebula .setia-f textarea{background:rgba(8,17,34,.9);border:1px solid var(--line-2);color:var(--tx);border-radius:11px}
+body.nebula #setia-panel,body.nebula .setia-box{background:#07112a;border:1px solid var(--line-2);color:var(--tx)}
+
+/* Guard */
+body.nebula .gd-hero{background:radial-gradient(420px 200px at 90% 10%,rgba(47,123,255,.3),transparent 70%),linear-gradient(135deg,#0a1630,#07102a);border:1px solid var(--line);border-radius:20px}
+body.nebula .gd-kpi,body.nebula .gd-find{background:rgba(13,26,49,.9);border:1px solid var(--line-2);border-radius:14px}
+body.nebula .gd-rep{background:rgba(13,26,49,.9);border:1px solid var(--line-2)}
+body.nebula .gd-score{background:#0a1426;border:1px solid var(--line-2);color:var(--tx)}
+body.nebula .gd-chip{background:rgba(47,123,255,.12);border-color:rgba(47,123,255,.32);color:#8db6ff}
+body.nebula .gd-chip.dc{background:rgba(255,176,32,.12);border-color:rgba(255,176,32,.32);color:#ffc65c}
+body.nebula .gd-row,body.nebula .gd-kv{border-color:var(--line)}
+body.nebula .gd-meter{background:#0a1426}
+body.nebula .gd-ring{--ring-bg:#0a1426}
+
+/* generic: any inline-white panel the older scripts add inside the console */
+body.nebula main [style*="background:#fff"],body.nebula main [style*="background: #fff"]{background:rgba(13,26,49,.9)!important;color:var(--tx)!important}
+body.nebula .toast{background:#0d1a31;border:1px solid var(--line-2);color:var(--tx);border-radius:12px}
+body.nebula .empty{border:1px dashed var(--line-2);border-radius:14px;background:rgba(13,26,49,.5)}
+body.nebula ::-webkit-scrollbar{width:10px;height:10px}
+body.nebula ::-webkit-scrollbar-thumb{background:#1b2f55;border-radius:8px}
+body.nebula ::-webkit-scrollbar-track{background:transparent}
+
+/* QR codes arrive as an SVG with its own fixed size; pin it inside the white tile */
+#nb-modal .nb-cb > div:first-child{display:grid;place-items:center;overflow:hidden;aspect-ratio:1/1}
+#nb-modal .nb-cb > div:first-child svg{width:100%!important;height:100%!important;max-width:100%;display:block}

@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>ui check</title>
+<body style="font:14px system-ui;padding:24px;background:#050b1a;color:#eaf1ff">
+<p id="m">Preparing a throwaway session…</p>
+<script>
+(async()=>{
+  const e="uichk"+Date.now()+"@stewcloud.dev";
+  const r=await fetch("/api/v1/auth/signup",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:e,password:"Stew-ui-check-2026"})});
+  const j=await r.json();
+  if(!j.token){document.getElementById("m").textContent="signup failed";return}
+  localStorage.setItem("stew_token",j.token);
+  document.getElementById("m").textContent="ok, opening console";
+  location.href="/console#vpn";
+})();
+</script>

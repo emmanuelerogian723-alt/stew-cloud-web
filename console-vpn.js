@@ -47,7 +47,9 @@
   .vp-code{background:#faf8f1;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:11px;white-space:pre-wrap;margin:8px 0;overflow:auto}
   @media(max-width:900px){.vp-wrap{grid-template-columns:1fr}.bus-grid{grid-template-columns:1fr}}
   </style>`;
-  document.head.insertAdjacentHTML("beforeend", css);
+  // legacy light-theme VPN css removed: console-nebula.css styles the VPN page.
+  // Bus still needs the shared .vp-row / .bus-* rules, so keep only those.
+  document.head.insertAdjacentHTML("beforeend", css.replace(/\.vp-map[^}]*}|\.vp-pin[^}]*}|\.vp-list[^}]*}/g, ""));
 
   const vpnHtml = `
   <div class="phead"><div><h1>VPN</h1><p>WireGuard peers in eight countries. One key per device, revoke any time. Keys work with our API too.</p></div>
@@ -94,9 +96,9 @@
         <a class="nav-item" data-view="vpn"><svg><use href="#i-net"/></svg> VPN</a>
         <a class="nav-item" data-view="bus"><svg><use href="#i-cpu"/></svg> Bus</a>`);
     }
-    section("vpn", vpnHtml);
+    // The VPN page now lives in console-nebula.js. Only Bus is built here.
     section("bus", busHtml);
-    wireVpn(); wireBus();
+    wireBus();
   }
 
   const PINS = [];

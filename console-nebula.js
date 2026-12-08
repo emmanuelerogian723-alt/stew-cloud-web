@@ -284,6 +284,12 @@
       </div>
     </div>
   </div>
+
+  <div id="nt-legacy" hidden aria-hidden="true">
+    <input id="net-url"><button id="net-go"></button><pre id="net-out"></pre>
+    <input id="net-host"><button id="net-dns"></button><pre id="net-dns-out"></pre>
+    <button id="inbox-new"></button><div id="inbox-body"></div>
+  </div>
   <div class="card nb-card">
     <div class="nb-ch"><span class="ci">${ICON.server}</span><div><h2>VPN fleet</h2><small>Live nodes, from the same probe the VPN page uses</small></div></div>
     <div class="nb-rows" id="nt-fleet"></div>
@@ -327,7 +333,7 @@
     try {
       if (TOOL === "fetch") {
         const out = await api("/v1/network/fetch", { method: "POST", body: { url: $("#nt-url").value.trim() } });
-        show(typeof out === "string" ? out : JSON.stringify(out, null, 2));
+        show(`HTTP ${out.status}\n\n${typeof out.body === "string" ? out.body : JSON.stringify(out.body, null, 2)}`.slice(0, 4000));
       } else if (TOOL === "dns") {
         show(JSON.stringify(await api("/v1/network/dns?name=" + encodeURIComponent($("#nt-host").value.trim())), null, 2));
       } else if (TOOL === "ping") {
@@ -335,7 +341,7 @@
         const t0 = performance.now();
         const out = await api("/v1/network/fetch", { method: "POST", body: { url: u } });
         const ms = Math.round(performance.now() - t0);
-        show(`reachable from the Stew engine\nurl     ${u}\nstatus  ${out.status || out.status_code || "ok"}\nround trip  ${ms} ms (browser to engine to target and back)`);
+        show(`reachable from the Stew engine\nurl     ${u}\nstatus  HTTP ${out.status}\nround trip  ${ms} ms (browser to engine to target and back)`);
       } else if (TOOL === "route") {
         const host = $("#nt-host").value.trim();
         const d = await api("/v1/network/dns?name=" + encodeURIComponent(host));
@@ -354,23 +360,30 @@
 
   async function renderInbox() {
     const P = $("#nt-panel");
-    P.innerHTML = `<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><button class="btn btn-primary btn-sm" id="inbox-new">${INBOX ? "New inbox" : "Create inbox"}</button>
-      ${INBOX ? `<button class="btn btn-sm" id="inbox-poll">Check for requests</button>` : ""}</div><div id="inbox-body"></div>`;
-    const body = $("#inbox-body");
+    P.innerHTML = `<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><button class="btn btn-primary btn-sm" id="nt-inbox-new">${INBOX ? "New inbox" : "Create inbox"}</button>
+      ${INBOX ? `<button class="btn btn-sm" id="nt-inbox-poll">Check for requests</button>` : ""}</div><div id="nt-inbox-body"></div>`;
+    const body = $("#nt-inbox-body");
     if (INBOX) {
-      body.innerHTML = `<div class="nb-note ok" style="margin:0 0 10px">Send any request to:<br><code style="word-break:break-all">${esc(INBOX.url || INBOX.hook_url || location.origin + "/api/v1/network/inbox/" + INBOX.id)}</code></div><pre class="nb-out" id="inbox-out">Waiting for requests…</pre>`;
-      $("#inbox-poll").onclick = pollInbox;
+      body.innerHTML = `<div class="nb-note ok" style="margin:0 0 10px">Send any request to:<br><code style="word-break:break-all">${esc(INBOX.url)}</code></div><pre class="nb-out" id="nt-inbox-out">Waiting for requests…</pre>`;
+      $("#nt-inbox-poll").onclick = pollInbox;
     } else body.innerHTML = `<div class="nb-note">Create an inbox to test webhooks without running a server.</div>`;
-    $("#inbox-new").onclick = async () => {
+    $("#nt-inbox-new").onclick = async () => {
       try { INBOX = await api("/v1/network/inbox", { method: "POST" }); toast("Inbox ready"); renderInbox(); } catch (e) { toast(e.message, true); }
     };
   }
   async function pollInbox() {
-    try { const out = await api("/v1/network/inbox/" + INBOX.id); $("#inbox-out").textContent = JSON.stringify(out, null, 2); }
-    catch (e) { $("#inbox-out").textContent = "Error: " + e.message; }
+    try {
+      const out = await api("/v1/network/inbox/" + INBOX.id);
+      const msgs = out.messages || [];
+      $("#nt-inbox-out").textContent = msgs.length
+        ? msgs.slice(-8).reverse().map((m) => `${m.method}  ${typeof m.body === "string" ? m.body : JSON.stringify(m.body)}`.slice(0, 300)).join("\n")
+        : "No requests received yet. Send one to the URL above, then check again.";
+    }
+    catch (e) { $("#nt-inbox-out").textContent = "Error: " + e.message; }
   }
 
   function wireNet() {
+    window.__nebulaNet = loadNet;
     $("#nt-refresh").onclick = loadNet;
     $$("#nt-tools .nb-tool").forEach((b) => b.onclick = () => panel(b.dataset.t));
     $("#nt-auto").onclick = (e) => {
@@ -406,9 +419,10 @@
     swap("vpn", vpnHtml, wireVpn);
     swap("network", netHtml, wireNet);
   }
+  document.body.classList.add("nebula-auth");
   const t = setInterval(() => { if ($("#app") && !$("#app").hidden) { clearInterval(t); setTimeout(mount, 50); } }, 150);
   document.addEventListener("click", (e) => {
-    const a = e.target.closest('[data-view="vpn"],[data-view="network"]');
-    if (a && mounted) { if (a.dataset.view === "vpn") loadVpn(); else loadNet(); }
+    const a = e.target.closest('[data-view="vpn"]');
+    if (a && mounted) loadVpn();
   });
 })();
