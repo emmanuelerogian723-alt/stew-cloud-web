@@ -40,6 +40,11 @@
     resend: "resend", postmark: "postmark", algolia: "algolia", typesense: "typesense",
     sentry: "sentry", uptimerobot: "uptimerobot", plausible: "plausibleanalytics",
     mem0: "mem0", zep: "zep", letta: "letta", supermemory: "supermemory" };
+  /* Verified against the CDN: these vendors have no Simple Icons entry, so a slug
+     would render a broken image. They fall back to a lettered tile instead. */
+  const DEAD_SLUGS = ["runpod", "mem0", "groq", "together", "postmark", "typesense", "uptimerobot", "aws"];
+  DEAD_SLUGS.forEach((k) => { delete SLUG[k]; });
+
   function icon(p, size) {
     const slug = SLUG[p.id];
     const letter = `<span style="display:inline-flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:8px;background:rgba(47,123,255,.16);color:#5b9bff;font-weight:700;font-size:${Math.round(size*0.45)}px">${esc((p.name || "?")[0])}</span>`;
