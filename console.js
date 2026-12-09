@@ -877,7 +877,7 @@
     overview: renderOverview, products: renderProducts, keys: renderKeys, usage: renderUsage,
     billing: renderBilling, storage: renderStorage, database: renderDatabase, memory: renderMemory,
     vector: renderVector, jobs: renderJobs, ai: renderAi, compute: renderCompute,
-    network: async () => { if (window.__nebulaNet) return window.__nebulaNet(); return renderInbox(); }, providers: renderProviders, vault: renderVault, profile: renderProfile, settings: renderSettings,
+    network: async () => { if (window.__nebulaNet) return window.__nebulaNet(); return renderInbox(); }, providers: async () => { await renderProviders(); if (window.__spie) window.__spie(); }, vault: renderVault, profile: renderProfile, settings: renderSettings,
   };
 
   $("#btn-new").onclick = () => { location.hash = "keys"; setTimeout(() => $("#new-key").click(), 60); };
