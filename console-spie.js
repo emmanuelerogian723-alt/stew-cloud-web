@@ -29,13 +29,33 @@
     return `<div class="tabs" style="margin-bottom:14px">${t("market", "Marketplace")}${t("connected", "Connected")}${t("api", "Unified API")}${t("logs", "Logs")}</div>`;
   }
 
+
+  /* Real vendor marks from Simple Icons. If a slug is missing the CDN 404s and we
+     fall back to the provider's initial, so nothing ever renders as a broken image. */
+  const SLUG = { neon: "neon", turso: "turso", supabase: "supabase", planetscale: "planetscale",
+    r2: "cloudflare", s3: "amazonwebservices", b2: "backblaze", wasabi: "wasabi", gcs: "googlecloud",
+    upstash: "upstash", redis_cloud: "redis", confluent: "apachekafka",
+    groq: "groq", openrouter: "openrouter", together: "together", huggingface: "huggingface",
+    digitalocean: "digitalocean", hetzner: "hetzner", vultr: "vultr", runpod: "runpod", modal: "modal", daytona: "daytona",
+    resend: "resend", postmark: "postmark", algolia: "algolia", typesense: "typesense",
+    sentry: "sentry", uptimerobot: "uptimerobot", plausible: "plausibleanalytics",
+    mem0: "mem0", zep: "zep", letta: "letta", supermemory: "supermemory" };
+  function icon(p, size) {
+    const slug = SLUG[p.id];
+    const letter = `<span style="display:inline-flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:8px;background:rgba(47,123,255,.16);color:#5b9bff;font-weight:700;font-size:${Math.round(size*0.45)}px">${esc((p.name || "?")[0])}</span>`;
+    if (!slug) return letter;
+    return `<img src="https://cdn.simpleicons.org/${slug}" alt="" width="${size}" height="${size}" loading="lazy"
+      style="width:${size}px;height:${size}px;object-fit:contain" onerror="this.outerHTML='${letter.replace(/'/g, "&#39;")}'">`;
+  }
+
   function card(p) {
     const cat = CATS[p.category] || p.category;
     const badge = p.connected ? `<span class="pill" style="color:#2be38b;border-color:rgba(43,227,139,.4)">connected</span>` : "";
     return `<div class="card" style="padding:14px">
       <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div class="row" style="gap:10px;align-items:center">${icon(p, 26)}
         <div><div style="font-weight:650">${esc(p.name)}</div>
-          <div class="dim" style="font-size:11.5px;text-transform:uppercase;letter-spacing:.04em">${esc(cat)} · ${esc(p.auth.replace("_", " "))}</div></div>${badge}</div>
+          <div class="dim" style="font-size:11.5px;text-transform:uppercase;letter-spacing:.04em">${esc(cat)} · ${esc(p.auth.replace("_", " "))}</div></div></div>${badge}</div>
       <div class="dim" style="font-size:12px;margin:9px 0 11px;min-height:32px">${p.caps.filter((c) => c !== "test").map((c) => `<code style="font-size:11px">${esc(c)}</code>`).join(" ") || "connection test only"}</div>
       <div class="row" style="gap:6px">
         <button class="btn btn-sm ${p.connected ? "" : "btn-primary"}" data-spie-connect="${esc(p.id)}">${p.connected ? "Reconnect" : "Connect"}</button>
