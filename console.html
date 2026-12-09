@@ -127,6 +127,21 @@
         <div class="card stat"><div class="k">Files stored</div><div class="v" id="s-files">0</div><div class="d" id="s-files-d">0 B used</div></div>
         <div class="card stat"><div class="k">API keys</div><div class="v" id="s-keys">0</div><div class="d" id="s-keys-d">0 revoked</div></div>
       </div>
+      <div class="card" id="guard-posture" style="margin-top:14px">
+        <div class="card-h"><h2>Guard posture</h2>
+          <div class="right"><button class="btn btn-sm" id="gp-run">Run audit</button></div></div>
+        <div class="card-b">
+          <div class="row" style="align-items:center;gap:14px;flex-wrap:wrap">
+            <div style="display:flex;align-items:baseline;gap:8px">
+              <span id="gp-score" style="font:700 30px/1 ui-sans-serif">--</span>
+              <span class="dim" style="font-size:12px">score / 100</span>
+              <span class="pill" id="gp-grade">--</span>
+            </div>
+            <div class="dim" id="gp-counts" style="font-size:12.5px">Checking your account…</div>
+          </div>
+          <div id="gp-list" style="margin-top:10px"></div>
+        </div>
+      </div>
       <div class="grid g-2-1" style="margin-bottom:14px">
         <div class="card"><div class="card-h"><h2>Regional footprint</h2><span class="sub">Where Stew Cloud actually runs</span>
           <div class="right"><button class="btn btn-sm" id="map-refresh">Refresh</button></div></div>
@@ -375,6 +390,7 @@ Object storage has zero egress fees</textarea></div>
 <script src="/console-vpn.js?v=3" defer></script>
 <script src="/console-nebula.js?v=4" defer></script>
 <script src="/console-vision.js?v=2" defer></script>
+<script src="/console-guardposture.js?v=2" defer></script>
 <script src="/console-neteng.js?v=1" defer></script>
 <script src="/console-guard.js?v=7" defer></script>
 <script src="/guard.js?v=5" defer></script>
