@@ -2,7 +2,7 @@
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const BASE = "/api";
+  const BASE = "/api/api";   // the proxy strips /api, and the runtime lives under /api on the engine
   const token = () => localStorage.getItem("stew_token") || "";
   async function api(path, opts = {}) {
     const res = await fetch(BASE + path, {
@@ -26,7 +26,7 @@
         <div class="card-h"><h2>Stew Runtime</h2><span class="sub">Ollama-compatible · drop-in for Ollama clients</span>
           <div class="right"><button class="btn btn-sm" id="rt-refresh">Refresh</button></div></div>
         <div class="card-b">
-          <div class="dim" style="font-size:12.5px;margin-bottom:10px">Point any Ollama client at <code>${esc(location.origin)}/api</code> with your Stew key as a Bearer token. Models are named model:tag exactly as Ollama names them.</div>
+          <div class="dim" style="font-size:12.5px;margin-bottom:10px">Point any Ollama client at <code>https://stew-cloud-engine.onrender.com/api</code> with your Stew key as a Bearer token. Models are named model:tag exactly as Ollama names them.</div>
           <table class="tbl"><thead><tr><th>Model</th><th>Family</th><th>Size</th><th>State</th><th class="right"></th></tr></thead><tbody>
           ${(tags.models || []).map((m) => `<tr>
             <td class="name mono">${esc(m.name)}</td>
