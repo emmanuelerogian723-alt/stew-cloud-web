@@ -21,6 +21,7 @@
     try { tags = await api("/tags"); } catch (e) { root.innerHTML = `<div class="card"><div class="card-b dim">Runtime: ${esc(e.message)}</div></div>`; return; }
     try { ps = await api("/ps"); } catch (e) {}
     const warm = new Set((ps.models || []).map((m) => m.name));
+    root.dataset.done = "1";
     root.innerHTML = `
       <div class="card">
         <div class="card-h"><h2>Stew Runtime</h2><span class="sub">Ollama-compatible · drop-in for Ollama clients</span>
@@ -68,6 +69,14 @@
       };
     });
   }
+
+  /* If the AI page itself failed to render (a cold engine, a slow request), the hook
+     never fires. Retry on its own while the AI view is open, and stop once it lands. */
+  setInterval(() => {
+    const v = document.getElementById("v-ai");
+    const root = document.getElementById("runtime-root");
+    if (v && !v.hidden && root && !root.dataset.done) load();
+  }, 1500);
 
   window.__stewRuntime = load;
 })();

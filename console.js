@@ -876,7 +876,7 @@
   const RENDER = {
     overview: renderOverview, products: renderProducts, keys: renderKeys, usage: renderUsage,
     billing: renderBilling, storage: renderStorage, database: renderDatabase, memory: renderMemory,
-    vector: renderVector, jobs: renderJobs, ai: async () => { await renderAi(); if (window.__stewRuntime) window.__stewRuntime(); }, compute: renderCompute,
+    vector: renderVector, jobs: renderJobs, ai: async () => { try { await renderAi(); } catch (e) {} if (window.__stewRuntime) window.__stewRuntime(); }, compute: renderCompute,
     network: async () => { if (window.__nebulaNet) return window.__nebulaNet(); return renderInbox(); }, providers: async () => { await renderProviders(); if (window.__spie) window.__spie(); }, vault: renderVault, profile: renderProfile, settings: renderSettings,
   };
 
