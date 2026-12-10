@@ -181,18 +181,36 @@
         document.querySelectorAll("[data-tbl]").forEach((b) => (b.onclick = () => open(b.dataset.tbl)));
       } catch (e) { list.innerHTML = `<div class="x-empty">${esc(e.message)}</div>`; }
     }
-    async function open(name) {
+    let state = { name: "", offset: 0, q: "" };
+    async function open(name, offset, q) {
+      state = { name, offset: offset || 0, q: q ?? state.q };
       view.innerHTML = `<div class="x-empty">Loading ${esc(name)}…</div>`;
       try {
-        const r = await api("/v1/database/tables/" + encodeURIComponent(name) + "?limit=25");
-        const cols = (r.schema || []).map((c) => c.name);
-        view.innerHTML = `<div class="x-row" style="align-items:center;margin:8px 0"><div><b>${esc(name)}</b> <span class="x-pill">${r.count} rows</span></div>
-          <button class="x-btn" id="x-db-export" style="flex:0 0 auto;padding:6px 11px;font-size:12px">Download CSV</button></div>` +
-          `<table class="x-tbl"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>` +
-          (r.rows || []).map((row) => `<tr>${cols.map((c) => `<td>${esc(row[c])}</td>`).join("")}</tr>`).join("") + `</tbody></table>`;
+        const qs = `?limit=50&offset=${state.offset}` + (state.q ? `&q=${encodeURIComponent(state.q)}` : "");
+        const r = await api("/v1/database/tables/" + encodeURIComponent(name) + qs);
+        const cols = (r.columns || []).length ? r.columns : (r.schema || []).map((c) => c.name);
+        const schema = (r.schema || []).map((c) => `<span class="x-pill" title="${esc(c.type)}">${esc(c.name)} <span style="opacity:.6">${esc(c.type)}</span></span>`).join(" ");
+        const idx = (r.indexes || []).length ? `<div class="x-sub" style="margin-top:6px">Indexes: ${r.indexes.map((i) => esc(i.name) + " (" + i.columns.map(esc).join(", ") + ")").join(", ")}</div>` : "";
+        const from = r.total ? state.offset + 1 : 0;
+        const to = Math.min(state.offset + 50, r.total || 0);
+        view.innerHTML = `<div class="x-row" style="align-items:center;margin:8px 0;gap:8px">
+            <div><b>${esc(name)}</b> <span class="x-pill">${r.total ?? 0} rows</span>
+              <div class="x-sub">Showing ${from}–${to}</div></div>
+            <input class="x-in" id="x-db-q" placeholder="Search all columns" value="${esc(state.q)}" style="max-width:220px">
+            <button class="x-btn ghost" id="x-db-prev" style="padding:6px 11px;font-size:12px" ${state.offset ? "" : "disabled"}>Prev</button>
+            <button class="x-btn ghost" id="x-db-next" style="padding:6px 11px;font-size:12px" ${to < (r.total || 0) ? "" : "disabled"}>Next</button>
+            <button class="x-btn" id="x-db-export" style="padding:6px 11px;font-size:12px">Download CSV</button></div>
+          <div style="margin:6px 0 10px">${schema}</div>${idx}
+          ${(r.rows || []).length ? `<table class="x-tbl"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>` +
+            r.rows.map((row) => `<tr>${cols.map((c) => `<td>${esc(row[c] ?? "")}</td>`).join("")}</tr>`).join("") + `</tbody></table>`
+            : `<div class="x-empty">No rows${state.q ? " match that search" : " yet"}.</div>`}`;
+        document.getElementById("x-db-prev").onclick = () => open(name, Math.max(0, state.offset - 50), state.q);
+        document.getElementById("x-db-next").onclick = () => open(name, state.offset + 50, state.q);
+        document.getElementById("x-db-q").onchange = (e) => open(name, 0, e.target.value);
         document.getElementById("x-db-export").onclick = async () => {
           try {
             const res = await fetch(API + "/v1/database/export", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok() }, body: JSON.stringify({ table: name }) });
+            if (!res.ok) throw new Error("Export failed");
             const blob = await res.blob(); const a = document.createElement("a");
             a.href = URL.createObjectURL(blob); a.download = name + ".csv"; a.click(); URL.revokeObjectURL(a.href);
           } catch (e) { toast(e.message, true); }
