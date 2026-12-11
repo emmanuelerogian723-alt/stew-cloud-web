@@ -124,7 +124,7 @@
     if (!root) {
       root = document.createElement("div");
       root.id = "projects-screen";
-      root.style.cssText = "position:fixed;inset:0;z-index:60;overflow:auto;background:var(--bg,#0a1020)";
+      root.style.cssText = "position:fixed;inset:0;z-index:60;overflow:auto;background:#0b1220;color:#eaf1ff";
       document.body.appendChild(root);
     }
     root.hidden = false;
