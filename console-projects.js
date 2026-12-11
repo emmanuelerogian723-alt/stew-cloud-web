@@ -31,7 +31,7 @@
       <div class="row" style="justify-content:space-between;align-items:flex-start">
         <div><div style="font-weight:650;font-size:15px">${esc(p.name)}</div>
           <div class="dim" style="font-size:12px;margin-top:2px">${esc(p.slug)} · ${esc(p.region)}</div></div>
-        <span class="pill ${live ? "live" : "off"}">${esc(p.status)}</span></div>
+        <span class="pill ${live ? "live" : "off"}">${esc(p.status)}</span>${p.locked ? '<span class="pill">🔒 code</span>' : ""}</div>
       <div class="dim" style="font-size:12px;margin:10px 0 12px">${p.notes ? esc(p.notes) : "All products available inside this project."}</div>
       <div class="row" style="gap:6px">
         <button class="btn btn-sm btn-primary" data-open="${esc(p.id)}">Open</button>

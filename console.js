@@ -328,7 +328,9 @@
     const btn = document.getElementById("theme-toggle");
     if (!btn) return;
     btn.addEventListener("click", () => {
-      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      const order = ["dark", "light", "mono"];
+      const cur = root.getAttribute("data-theme") || "dark";
+      const next = order[(order.indexOf(cur) + 1) % order.length];
       root.setAttribute("data-theme", next);
       try { localStorage.setItem("stew-theme", next); } catch (e) {}
     });
