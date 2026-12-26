@@ -93,8 +93,6 @@ footer{background:#fcfaf2!important;color:var(--muted)!important}
 <span class="method">GET</span> /v1/jobs
 <span class="method">GET</span> /v1/jobs/{id}</pre>
 
-  <h2>Compute</h2>
-  <pre><span class="method post">POST</span>/v1/compute/run   {"language":"python|javascript|bash","code":"print(1)","stdin":"","timeout":8}</pre>
   <p style="margin-top:8px">Limits are enforced by the kernel: 5s CPU, 256 MB memory, 2 MB output. Sandbox egress is open by default; pass <code>network: false</code> and the node blocks it where the kernel allows (some nodes cannot, and then the call returns 400 instead of pretending).</p>
 
   <h2>Network</h2>
@@ -117,7 +115,7 @@ footer{background:#fcfaf2!important;color:var(--muted)!important}
   <h2>Agents and MCP</h2>
   <pre>claude mcp add --transport http stew-cloud https://stew-cloud.vercel.app/api/mcp \
   --header "Authorization: Bearer $STEW_KEY"</pre>
-  <p style="margin-top:8px">Sixteen tools are exposed: memory, database, storage, vector, compute, jobs, fetch, DNS and AI chat.</p>
+  <p style="margin-top:8px">Tools are exposed for memory, database, storage, vector, jobs, fetch, DNS and AI chat, plus Tony app actions.</p>
 
   <h2>Errors and limits</h2>
   <table>

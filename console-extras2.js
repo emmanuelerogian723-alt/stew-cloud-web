@@ -147,7 +147,6 @@
 
   const map = {
     network: () => { mountNetworkPro(); },
-    compute: () => { mountWorkspace(); },
     overview: () => { mountMonitor(); },
   };
   function sync() {

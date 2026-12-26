@@ -17,7 +17,7 @@
     vector: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M7.5 16.5L16.5 7.5"/>',
     jobs: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
     ai: '<path d="M12 3l2.2 5.3L20 10l-4.4 3.6L17 20l-5-3-5 3 1.4-6.4L4 10l5.8-1.7z"/>',
-    compute: '<path d="M4 4h16v12H4zM8 20h8M12 16v4"/>',
+    tony: '<path d="M8 12h8M12 8v8M4 6h16v12H4z"/>',
     network: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18"/>',
   };
 
@@ -64,10 +64,12 @@
       $("#cap-accounts").textContent = c.accounts ?? "—";
       $("#cap-products").textContent = c.products ?? 8;
       $("#cap-files").textContent = c.files ?? "—";
-      if (c.storage_capacity_gb) {
-        $("#cap-status").textContent = "All systems operational";
-      }
-    } catch (e) { /* keep the static values */ }
+    } catch (e) { /* capacity is optional */ }
+    try {
+      const st = await get("/v1/status");
+      const ok = st && st.ok;
+      $("#cap-status").textContent = ok ? "Live services responding" : "Degraded";
+    } catch (e) { $("#cap-status").textContent = "Status unavailable"; }
 
     // measure warm latency: take the best of three, and say so honestly
     const times = [];

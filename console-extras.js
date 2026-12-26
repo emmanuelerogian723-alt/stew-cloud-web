@@ -224,7 +224,7 @@
   function mountKeys() {
     const v = document.getElementById("v-keys");
     if (!v || v.querySelector("#x-key")) return;
-    const scopes = ["storage", "database", "memory", "vector", "ai", "jobs", "compute", "network"];
+    const scopes = ["storage", "database", "memory", "vector", "ai", "jobs", "network", "tony"];
     v.insertAdjacentHTML("beforeend", `
     <div class="x-card" id="x-key">
       <div class="x-h"><div><h2>Create a key with rules</h2><div class="x-sub">Name it, scope it to one product or all of them, and give it an expiry.</div></div></div>
@@ -249,7 +249,7 @@
     };
   }
 
-  const mounts = { memory: mountSuperMemory, network: mountNetwork, compute: mountCompute, database: mountDatabase, keys: mountKeys };
+  const mounts = { memory: mountSuperMemory, network: mountNetwork, database: mountDatabase, keys: mountKeys };
   function sync() {
     const v = (location.hash || "#overview").replace("#", "");
     if (mounts[v]) setTimeout(() => { try { mounts[v](); } catch (e) {} }, 350);

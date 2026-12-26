@@ -151,7 +151,7 @@
     });
   }
 
-  const TITLES = { overview: "Dashboard", products: "Products", keys: "API keys", usage: "Usage", billing: "Billing", storage: "Storage", database: "Database", memory: "Memory", vector: "Vector", jobs: "Jobs", ai: "AI", compute: "Compute", network: "Network", providers: "Providers", vault: "Vault", profile: "Profile", settings: "Settings" };
+  const TITLES = { overview: "Dashboard", products: "Products", keys: "API keys", usage: "Usage", billing: "Billing", storage: "Storage", database: "Database", memory: "Memory", vector: "Vector", jobs: "Jobs", ai: "AI", tony: "Tony", network: "Network", providers: "Providers", vault: "Vault", profile: "Profile", settings: "Settings" };
 
   function route(v) {
     if (!TITLES[v] && !document.getElementById("v-" + v)) v = "overview";
@@ -670,18 +670,6 @@
   };
 
 
-  /* ── compute ─────────────────────────────────────── */
-  $("#co-run").onclick = async () => {
-    const btn = $("#co-run"); btn.disabled = true; btn.textContent = "Running…";
-    try {
-      const out = await api("/v1/compute/run", { method: "POST", body: { language: $("#co-lang").value, code: $("#co-code").value, timeout: 10 } });
-      $("#co-meta").textContent = `exit ${out.exit_code}${out.timed_out ? " · timed out" : ""}`;
-      $("#co-meta").className = "pill " + (out.exit_code === 0 ? "live" : "bad");
-      $("#co-out").textContent = (out.stdout || "") + (out.stderr ? "\n[stderr]\n" + out.stderr : "") || "(no output)";
-    } catch (err) { $("#co-out").textContent = err.message; }
-    btn.disabled = false; btn.textContent = "Run";
-  };
-
   /* ── network ─────────────────────────────────────── */
   $("#net-go").onclick = async () => {
     try {
@@ -845,17 +833,34 @@
     };
   }
 
-  async function renderCompute() {
-    $("#co-run").onclick = async () => {
-      const btn = $("#co-run"), meta = $("#co-meta"), out = $("#co-out");
-      btn.disabled = true; meta.textContent = "running…";
+  async function renderTony() {
+    const st = $("#tony-status"), box = $("#tony-apps"), out = $("#tony-out");
+    async function status() {
+      st.textContent = "checking…"; st.className = "pill off";
       try {
-        const r = await api("/v1/compute/run", { method: "POST", body: { language: $("#co-lang").value, code: $("#co-code").value } });
-        out.textContent = (r.stdout || "") + (r.stderr ? "\n[stderr]\n" + r.stderr : "") || "(no output)";
-        meta.textContent = `exit ${r.exit_code}` + (r.timed_out ? " · timed out" : "");
-      } catch (e) { out.textContent = e.message; meta.textContent = "failed"; }
-      finally { btn.disabled = false; }
+        const r = await api("/v1/tony/status");
+        if (r.ok) { st.textContent = "Tony gateway connected"; st.className = "pill live"; }
+        else { st.textContent = "Tony gateway unreachable: " + (r.error || r.gateway); st.className = "pill bad"; }
+      } catch (e) { st.textContent = e.message; st.className = "pill bad"; }
+    }
+    $("#tony-refresh").onclick = status;
+    $("#tony-search").onclick = async () => {
+      box.innerHTML = "searching…";
+      try {
+        const r = await api("/v1/tony/apps?q=" + encodeURIComponent($("#tony-q").value.trim()));
+        const list = r.apps || r.items || r.results || r;
+        box.innerHTML = (Array.isArray(list) ? list : []).slice(0, 30).map(a => `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(a.name || a.slug || a.id)}</b><span class="sub" style="margin-left:8px">${esc(a.category || a.description || "")}</span></div>`).join("") || "No apps found";
+      } catch (e) { box.textContent = e.message; }
     };
+    $("#tony-run").onclick = async () => {
+      out.hidden = false; out.textContent = "running…";
+      try {
+        let args = {}; try { args = JSON.parse($("#tony-args").value || "{}"); } catch (e) { out.textContent = "Arguments must be valid JSON"; return; }
+        const r = await api("/v1/tony/run", { method: "POST", body: { action: $("#tony-action").value.trim(), args } });
+        out.textContent = JSON.stringify(r, null, 2).slice(0, 6000);
+      } catch (e) { out.textContent = e.message; }
+    };
+    status();
   }
 
   async function renderSettings() {
@@ -878,7 +883,7 @@
   const RENDER = {
     overview: renderOverview, products: renderProducts, keys: renderKeys, usage: renderUsage,
     billing: renderBilling, storage: renderStorage, database: renderDatabase, memory: renderMemory,
-    vector: renderVector, jobs: renderJobs, ai: async () => { try { await renderAi(); } catch (e) {} if (window.__stewRuntime) window.__stewRuntime(); }, compute: renderCompute,
+    vector: renderVector, jobs: renderJobs, ai: async () => { try { await renderAi(); } catch (e) {} if (window.__stewRuntime) window.__stewRuntime(); }, tony: renderTony,
     network: async () => { if (window.__nebulaNet) return window.__nebulaNet(); return renderInbox(); }, providers: async () => { await renderProviders(); if (window.__spie) window.__spie(); }, vault: renderVault, profile: renderProfile, settings: renderSettings,
   };
 
